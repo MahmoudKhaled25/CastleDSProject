@@ -45,6 +45,8 @@ public:
 	void RunSimulation();
 	void MoveEnemies();
 
+	int ShowModeMenu(); // Menu: returns 0 --> Interactive, 1 --> Silent
+
 	int* GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount);
 
 
