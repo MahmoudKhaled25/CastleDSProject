@@ -33,6 +33,7 @@ Enemy::Enemy(int id, color r_c, REGION r_region, int d, double health, double po
 	ArrivalTime = arrivalTime;
 	State = state;
 	FirstShotTime = 0;
+	MoveCounter = 0;
 	SetDistance(d);
 }
 
@@ -76,6 +77,10 @@ int Enemy::GetFreezeRemaining() const
 double Enemy::GetArrivalTime() const
 {
 	return ArrivalTime;
+}
+double Enemy::GetPower() const
+{
+	return Power;
 }
 EnemyState Enemy::GetEnemyState() const
 {
@@ -157,10 +162,7 @@ int Enemy::GetDistance() const
 {
 	return Distance;
 }
-void Enemy::Move()
-{
-	DecrementDist();
-}
+
 void Enemy::MoveAccordingToHealth()
 {
 	if (State != ACTIVE)

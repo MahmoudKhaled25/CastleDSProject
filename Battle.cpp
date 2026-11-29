@@ -22,59 +22,62 @@ void Battle::AddEnemy(Enemy* Ptr)
 	// It only makes the first free pointer in the array
 	// points to the same enemy pointed to by "Ptr"
 }
-int* Battle::GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount)
-{
-	mt19937 gen(
-		chrono::high_resolution_clock::now().time_since_epoch().count()
-	);
-	selectedCount = 0;
 
-	if (list == nullptr)
-		return nullptr;
 
-	int size = list->GetCount();
 
-	uniform_int_distribution<int> countDist(1, 4);
+//int* Battle::GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount)
+//{
+//	mt19937 gen(
+//		chrono::high_resolution_clock::now().time_since_epoch().count()
+//	);
+//	selectedCount = 0;
+//
+//	if (list == nullptr)
+//		return nullptr;
+//
+//	int size = list->GetCount();
+//
+//	uniform_int_distribution<int> countDist(1, 4);
+//
+//	selectedCount = countDist(gen);
+//
+//	int* ids = list->GetAllIds();
+//	if (ids == NULL) {
+//		selectedCount = 0;
+//		return NULL;
+//	}
+//
+//	shuffle(ids, ids + size, gen);
+//
+//	int* killedArr = new int[selectedCount];
+//
+//	for (int i = 0; i < selectedCount; i++)
+//	{
+//		killedArr[i] = ids[i];
+//	}
+//
+//	delete[] ids;
+//
+//	return killedArr;
+//}							
 
-	selectedCount = countDist(gen);
-
-	int* ids = list->GetAllIds();
-	if (ids == NULL) {
-		selectedCount = 0;
-		return NULL;
-	}
-
-	shuffle(ids, ids + size, gen);
-
-	int* killedArr = new int[selectedCount];
-
-	for (int i = 0; i < selectedCount; i++)
-	{
-		killedArr[i] = ids[i];
-	}
-
-	delete[] ids;
-
-	return killedArr;
-}
-
-void Battle::KillRandomEnemies()
-{
-	if (ActiveEnemies.GetCount() <= 5)
-		return;
-	int selectedCount;
-	int* ids = GetRandomIDs(&ActiveEnemies, selectedCount);
-	for (int i = 0; i < selectedCount; i++) {
-		Enemy* killed = ActiveEnemies.RemoveWithID(ids[i]);
-		if (killed)
-		{
-			killed->SetEnemyState(KILLED);
-			KilledCount[killed->GetRegion()]++;
-			KilledEnemies.Enqueue(killed);
-		}
-	}
-	delete[] ids;
-}
+//void Battle::KillRandomEnemies()
+//{
+//	if (ActiveEnemies.GetCount() <= 5)
+//		return;
+//	int selectedCount;
+//	int* ids = GetRandomIDs(&ActiveEnemies, selectedCount);
+//	for (int i = 0; i < selectedCount; i++) {
+//		Enemy* killed = ActiveEnemies.RemoveWithID(ids[i]);
+//		if (killed)
+//		{
+//			killed->SetEnemyState(KILLED);
+//			KilledCount[killed->GetRegion()]++;
+//			KilledEnemies.Enqueue(killed);
+//		}
+//	}
+//	delete[] ids;
+//}						
 
 bool Battle::LoadEnemiesFromFile(const std::string& fileName)
 {
@@ -147,7 +150,7 @@ void Battle::MoveEnemies()
 	{
 		if (ActiveEnemies.GetAt(i, pEnemy) && pEnemy != nullptr)
 		{
-			pEnemy->DecrementDist();
+			pEnemy->Move();
 		}
 	}
 }
@@ -201,31 +204,32 @@ void Battle::RunSimulation()
 		return;
 	}
 
-	int currentTime = 0,endTime = 75;
+	int currentTime = 0;
+	int endTime = 500 ; // Temporary
 	Point p;
-	int selectedCountToKill;
-	int* ids;
+	
 
-	// Step 2: Process arrival of enemies
-	while (currentTime <= endTime)
+	// Step 2: 	Loop until no inactive and no active enemies are left
+	while ((!InactiveEnemies.IsEmpty() || ActiveEnemies.GetCount() > 0) && currentTime <= endTime)
 	{
 		MoveArrivedEnemies(currentTime);
 
 		// Step 3: Prepare enemies for GUI
 		UpdateEnemiesForDraw();
 
-		// Step 4: Draw current battle state
+		// Step 4: Draw current battle state + status bar
 		pGUI->DrawBattle(BEnemiesForDraw, EnemyCount);
-
 		PrintStatus(pGUI, currentTime);
 
+
+		// Step 5: wait for mouse click to go to the next time stmp
 		pGUI->GetPointClicked(p);
 
-		currentTime++;
-		if (ActiveEnemies.GetCount() > 10 && currentTime%4 == 0)
-			KillRandomEnemies();
-
+		// Step 6: move enemies to the next step
 		MoveEnemies();
+		currentTime++;
+
+
 
 	}
 
