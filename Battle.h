@@ -1,7 +1,4 @@
 #pragma once
-#include <random>
-#include <algorithm>
-#include <chrono>
 
 #include "Enemies\Enemy.h"
 #include "Enemies\fighter.h"
@@ -45,7 +42,7 @@ public:
 	void RunSimulation();
 	void MoveEnemies();
 
-	int* GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount);
+	//int* GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount);  // we don't need it anymore in phase 2
 
 
 	Enemy* CreateEnemy(const EnemyData& data);			// to create a specific enemy due to its type chosen in the file
@@ -56,8 +53,8 @@ public:
 
 	void UpdateEnemiesForDraw(); 
 
-	void KillRandomEnemies();
-
+	//void KillRandomEnemies();  // we don't need it anymore in phase 2
+	 
 	
 
 	//
