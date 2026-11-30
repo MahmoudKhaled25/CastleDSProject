@@ -1,8 +1,69 @@
+#include <conio.h>
+#include <Windows.h>
+#include <cstdlib>
+
 #include "Battle.h"
 
 #include <iostream>
 
+// color function
+void textattr(int i) {
+	SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), i);
+}
 
+int Battle::ShowModeMenu()
+{
+	int pos = 0;
+	char ch;
+
+	char* menu[2] = { "Interactive Mode","Silent Mode" };
+
+	while (true)
+	{
+		system("cls");
+
+		textattr(0x07);
+		std::cout << "-------- Castle Battle: Select Mode --------" << std::endl;
+
+		for (int i = 0; i < 2; i++) {
+			textattr(0x07);
+
+			if (i == pos)
+				textattr(0x03);
+
+			std::cout << menu[i] << std::endl;
+		}
+
+		textattr(0x07);
+
+		ch = _getch();
+
+		if (ch == -32)
+		{
+			ch = _getch();
+
+			if (ch == 80)       // down
+			{
+				pos++;
+				if (pos > 1)
+					pos = 0;
+			}
+
+			if (ch == 72)       // up
+			{
+				pos--;
+				if (pos < 0)
+					pos = 1;
+			}
+		}
+
+		if (ch == 13)           // Enter
+		{
+			system("cls");
+			return pos;         // 0 = Interactive, 1 = Silent
+		}
+	}
+}
 
 
 Battle::Battle()
@@ -194,6 +255,16 @@ void Battle::PrintStatus(GUI* pGUI, int currentTime)
 
 void Battle::RunSimulation()
 {
+	int mode = ShowModeMenu();
+
+	if (mode == 1) {    // Silent mode
+		std::cout << "Silent mode is not implemented yet." << std::endl;
+		std::cout << "Press any key to exit..." << std::endl;
+		_getch();
+		return;
+	}
+
+	// Interactive mode --> the existing code continues exactly as it is
 	GUI* pGUI = new GUI;
 
 	// Step 1: Load enemies from input file
