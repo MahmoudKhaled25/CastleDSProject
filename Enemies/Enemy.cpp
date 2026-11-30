@@ -14,12 +14,16 @@ Enemy::Enemy( int id,color r_c, REGION r_region, int d)
 	ReloadRemaining = 0;
 	FreezeRemaining = 0;
 	FirstShotTime = 0;
+	FirstShotDelay = 0;
 	State = INACTIVE;
 	MoveCounter = 0;
 	SetDistance(d);
+	KillTime = 0;
+	WasShot = false;
+	WasKilled = false;
 }
 Enemy::Enemy(int id, color r_c, REGION r_region, int d, double health, double power, int reloadPeriod,
-	int freezeRemaining, double arrivalTime, EnemyState state )
+	int freezeRemaining, double arrivalTime, EnemyState state)
 {
 	ID = id;
 	Clr = r_c;
@@ -35,6 +39,10 @@ Enemy::Enemy(int id, color r_c, REGION r_region, int d, double health, double po
 	FirstShotTime = 0;
 	MoveCounter = 0;
 	SetDistance(d);
+	FirstShotDelay = 0;
+	KillTime = 0;
+	WasShot = false;
+	WasKilled = false;
 }
 
 Enemy::~Enemy()
@@ -107,7 +115,15 @@ void Enemy::SetRegion(REGION region)
 
 void Enemy::SetHealth(double health)
 {
-	Health = health;
+	if (health <= 0)
+		Health = 0;
+	else if (health > OriginalHealth)
+		Health = OriginalHealth;
+	else
+		Health = health;
+
+	if (Health == 0)
+		State = KILLED;
 }
 
 void Enemy::SetOriginalHealth(double health)
@@ -142,8 +158,13 @@ void Enemy::SetReloadRemaining(int reloadRemaining)
 
 void Enemy::SetFirstShotTime(double time)
 {
-	FirstShotTime = time;
+	if (!WasShot)
+	{
+		FirstShotTime = time;
+		WasShot = true;
+	}
 }
+
 void Enemy::DecrementDist()
 {
 	if (Distance > MinDistance)
@@ -183,4 +204,78 @@ void Enemy::MoveAccordingToHealth()
 		DecrementDist();
 		MoveCounter = 0;
 	}
+}
+void Enemy::ApplyDamage(double damage)
+{
+	if (damage <= 0 || State == INACTIVE || State == KILLED)
+		return;
+
+	Health -= damage;
+
+	if (Health <= 0)
+	{
+		Health = 0;
+		State = KILLED;
+	}
+}
+void Enemy::ApplyHealing(double amount)
+{
+	if (amount <= 0 || State != ACTIVE || Health <= 0)
+		return;
+
+	Health += amount;
+
+	if (Health > OriginalHealth)
+		Health = OriginalHealth;
+}
+bool Enemy::IsAlive() const
+{
+	return Health > 0 && State != KILLED;
+}
+
+bool Enemy::CanAct() const
+{
+	return State == ACTIVE && ReloadRemaining == 0; 
+}
+void Enemy::StartReload()
+{
+	ReloadRemaining = ReloadPeriod;
+}
+void Enemy::UpdateReload()
+{
+	if (ReloadRemaining > 0)
+		ReloadRemaining--;     // لحد ما توصل للصفر
+}
+void Enemy::RecordKill(double currentTime)
+{
+	if (!WasKilled)
+	{
+		KillTime = currentTime;
+		WasKilled = true;
+	}
+}
+double Enemy::GetKillTime() const
+{
+	return KillTime;
+}
+double Enemy::GetFirstShotDelay() const
+{
+	if (!WasShot)
+		return -1;
+
+	return FirstShotTime - ArrivalTime;
+}
+double Enemy::GetKillDelay() const
+{
+	if (!WasShot || !WasKilled)
+		return -1;
+
+	return KillTime - FirstShotTime;
+}
+double Enemy::GetLifetime() const
+{
+	if (!WasKilled)
+		return -1;
+
+	return KillTime - ArrivalTime;
 }

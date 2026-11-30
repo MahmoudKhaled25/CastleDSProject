@@ -213,7 +213,7 @@ void Battle::RunSimulation()
 	while ((!InactiveEnemies.IsEmpty() || ActiveEnemies.GetCount() > 0) && currentTime <= endTime)
 	{
 		MoveArrivedEnemies(currentTime);
-
+		PerformEnemyActions();
 		// Step 3: Prepare enemies for GUI
 		UpdateEnemiesForDraw();
 
@@ -232,7 +232,11 @@ void Battle::RunSimulation()
 
 
 	}
+	MoveArrivedEnemies(currentTime);
 
+//PerformEnemyActions();
+
+UpdateEnemiesForDraw();
 	delete pGUI;
 }
 
@@ -260,4 +264,36 @@ Enemy* Battle::CreateEnemy(const EnemyData& data)
 	default:
 		return nullptr;
 	}
+}
+void Battle::PerformEnemyActions()
+{
+	Enemy* pEnemy = nullptr;
+
+	int count = ActiveEnemies.GetCount();
+
+	for (int i = 0; i < count; i++)
+	{
+		if (ActiveEnemies.GetAt(i, pEnemy) && pEnemy != nullptr)
+		{
+			if (pEnemy->CanAct())
+				pEnemy->Act(*this);
+			else
+				pEnemy->UpdateReload();
+		}
+	}
+}
+
+int Battle::GetActiveEnemiesCount()
+{
+	return ActiveEnemies.GetCount();
+}
+
+Enemy* Battle::GetActiveEnemy(int index)
+{
+	Enemy* pEnemy = nullptr;
+
+	if (ActiveEnemies.GetAt(index, pEnemy))
+		return pEnemy;
+
+	return nullptr;
 }

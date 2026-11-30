@@ -12,4 +12,5 @@ public:
         int reloadPeriod, double arrivalTime);
 
     void Move() override;
+    void Act() override;
 };

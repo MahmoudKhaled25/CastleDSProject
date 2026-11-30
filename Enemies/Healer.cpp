@@ -1,5 +1,6 @@
 
 #include "Healer.h"
+#include "../Battle.h"
 Healer::Healer(int id, color r_c, REGION r_region, int d)
     : Enemy(id, r_c, r_region, d) {}
 Healer::Healer(int id, REGION region, int distance,
@@ -14,4 +15,56 @@ Healer::Healer(int id, REGION region, int distance,
 void Healer::Move()
 {
     MoveAccordingToHealth();
+}
+void Healer::Act()
+{
+    return;
+}
+bool Healer::CanHealTarget(const Enemy* target) const
+{
+    if (State != ACTIVE || target == nullptr)
+        return false;
+
+    if (target == this)
+        return false;
+
+    if (target->GetEnemyState() != ACTIVE)
+        return false;
+
+    if (!target->IsAlive())
+        return false;
+
+    if (target->GetRegion() != Region)
+        return false;
+
+    int difference = target->GetDistance() - Distance;
+
+    if (difference < 0)
+        difference = -difference;
+
+    return difference <= 2;
+}
+void Healer::Act(Battle& battle)
+{
+    if (!CanAct())
+        return;
+
+    bool healedAny = false; //هل عالجنا اي عدو 
+
+    int count = battle.GetActiveEnemiesCount();
+
+    for (int i = 0; i < count; i++)
+    {
+        Enemy* target = battle.GetActiveEnemy(i);
+
+        if (CanHealTarget(target) &&
+            target->GetHealth() < target->GetOriginalHealth())
+        {
+            target->ApplyHealing(GetPower());
+            healedAny = true;
+        }
+    }
+
+    if (healedAny)
+        StartReload();
 }

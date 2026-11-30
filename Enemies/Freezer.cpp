@@ -16,3 +16,8 @@ void Freezer::Move()
 {
     MoveAccordingToHealth();
 }
+void Freezer::Act()
+{
+    return;
+}
+

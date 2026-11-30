@@ -39,9 +39,13 @@ public:
 	void PrintStatus(GUI* pGUI, int currentTime);
 	void AddEnemy(Enemy* Ptr);
 	Castle * GetCastle();
+
+	int GetActiveEnemiesCount();
+	Enemy* GetActiveEnemy(int index);
+
 	void RunSimulation();
 	void MoveEnemies();
-
+	void PerformEnemyActions();
 	//int* GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount);  // we don't need it anymore in phase 2
 
 
