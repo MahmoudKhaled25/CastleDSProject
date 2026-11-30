@@ -68,7 +68,7 @@ int Battle::ShowModeMenu()
 
 Battle::Battle()
 {
-	EnemyCount = 0;
+	TotalEnemiesCount =0;
 
 	for (int i = 0; i < NoOfRegions; i++)
 		KilledCount[i] = 0;
@@ -76,8 +76,8 @@ Battle::Battle()
 
 void Battle::AddEnemy(Enemy* Ptr)
 {
-	if (EnemyCount < MaxEnemyCount)
-		BEnemiesForDraw[EnemyCount++] = Ptr;
+	if (TotalEnemiesCount < MaxEnemyCount)
+		BEnemiesForDraw[TotalEnemiesCount++] = Ptr;
 
 	// Note that this function doesn't allocate any enemy objects
 	// It only makes the first free pointer in the array
@@ -138,7 +138,13 @@ void Battle::AddEnemy(Enemy* Ptr)
 //		}
 //	}
 //	delete[] ids;
-//}						
+//}			
+		
+
+int Battle::GetTotalEnemiesCount() {
+	return (ActiveEnemies_RegA.GetCount() + ActiveEnemies_RegB.GetCount() + ActiveEnemies_RegC.GetCount() + ActiveEnemies_RegD.GetCount());
+}
+
 
 bool Battle::LoadEnemiesFromFile(const std::string& fileName)
 {
@@ -184,32 +190,102 @@ void Battle::MoveArrivedEnemies(int currentTime)
 
 		enemy->SetEnemyState(ACTIVE);
 
-		ActiveEnemies.Insert(enemy);
+		switch (enemy->GetRegion()) {
+		case A_REG:
+			ActiveEnemies_RegA.Insert(enemy);
+			break;
+		case B_REG:
+			ActiveEnemies_RegB.Insert(enemy);
+			break;
+		case C_REG:
+			ActiveEnemies_RegC.Insert(enemy);
+			break;
+		case D_REG:
+			ActiveEnemies_RegD.Insert(enemy);
+			break;
+		default: break;
+		}
 	}
 }
 
 void Battle::UpdateEnemiesForDraw()
 {
-	EnemyCount = ActiveEnemies.GetCount();
 
-	for (int i = 0; i < EnemyCount; i++)
+	int i = 0;
+	for (int j = 0; j < ActiveEnemies_RegA.GetCount(); j++)
 	{
-		if (!ActiveEnemies.GetAt(i, BEnemiesForDraw[i]))
+
+		if (!ActiveEnemies_RegA.GetAt(j, BEnemiesForDraw[i]))
 		{
-			EnemyCount = i;
 			break;
 		}
+		i++;
+	}
+	for (int j = 0; j < ActiveEnemies_RegB.GetCount(); j++)
+	{
+
+		if (!ActiveEnemies_RegB.GetAt(j, BEnemiesForDraw[i]))
+		{
+			break;
+		}
+		i++;
+	}
+	for (int j = 0; j < ActiveEnemies_RegC.GetCount(); j++)
+	{
+
+		if (!ActiveEnemies_RegC.GetAt(j, BEnemiesForDraw[i]))
+		{
+			break;
+		}
+		i++;
+	}
+	for (int j = 0; j < ActiveEnemies_RegD.GetCount(); j++)
+	{
+
+		if (!ActiveEnemies_RegD.GetAt(j, BEnemiesForDraw[i]))
+		{
+			break;
+		}
+		i++;
 	}
 }
 
 void Battle::MoveEnemies()
 {
 	Enemy* pEnemy = nullptr;
-	int count = ActiveEnemies.GetCount();
+	EnemyCount_RegA = ActiveEnemies_RegA.GetCount();
+	EnemyCount_RegB = ActiveEnemies_RegB.GetCount();
+	EnemyCount_RegC = ActiveEnemies_RegC.GetCount();
+	EnemyCount_RegD = ActiveEnemies_RegD.GetCount();
 
-	for (int i = 0; i < count; i++)
+	for (int j = 0; j < EnemyCount_RegA; j++)
 	{
-		if (ActiveEnemies.GetAt(i, pEnemy) && pEnemy != nullptr)
+
+		if (ActiveEnemies_RegA.GetAt(j, pEnemy) && pEnemy != nullptr)
+		{
+			pEnemy->Move();
+		}
+	}
+	for (int j = 0; j < EnemyCount_RegB; j++)
+	{
+
+		if (ActiveEnemies_RegB.GetAt(j, pEnemy) && pEnemy != nullptr)
+		{
+			pEnemy->Move();
+		}
+	}
+	for (int j = 0; j < EnemyCount_RegC; j++)
+	{
+
+		if (ActiveEnemies_RegC.GetAt(j, pEnemy) && pEnemy != nullptr)
+		{
+			pEnemy->Move();
+		}
+	}
+	for (int j = 0; j < EnemyCount_RegD; j++)
+	{
+
+		if (ActiveEnemies_RegD.GetAt(j, pEnemy) && pEnemy != nullptr)
 		{
 			pEnemy->Move();
 		}
@@ -228,12 +304,8 @@ Castle* Battle::GetCastle()
 void Battle::PrintStatus(GUI* pGUI, int currentTime)
 {
 	// count active enemies per region
-	int activeCount[NoOfRegions] = { 0, 0, 0, 0 };
+	int activeCount[NoOfRegions] = { ActiveEnemies_RegA.GetCount(), ActiveEnemies_RegB.GetCount(), ActiveEnemies_RegC.GetCount(), ActiveEnemies_RegD.GetCount() };
 	Enemy* pEnemy = nullptr;
-	for (int i = 0; i < ActiveEnemies.GetCount(); i++)
-		if (ActiveEnemies.GetAt(i, pEnemy))
-			activeCount[pEnemy->GetRegion()]++;
-
 	const char names[NoOfRegions] = { 'A', 'B', 'C', 'D' };
 	string lines[NoOfRegions + 1];
 
@@ -281,7 +353,7 @@ void Battle::RunSimulation()
 	
 
 	// Step 2: 	Loop until no inactive and no active enemies are left
-	while ((!InactiveEnemies.IsEmpty() || ActiveEnemies.GetCount() > 0) && currentTime <= endTime)
+	while ((!InactiveEnemies.IsEmpty() || GetTotalEnemiesCount() > 0) && currentTime <= endTime)
 	{
 		MoveArrivedEnemies(currentTime);
 
@@ -289,7 +361,7 @@ void Battle::RunSimulation()
 		UpdateEnemiesForDraw();
 
 		// Step 4: Draw current battle state + status bar
-		pGUI->DrawBattle(BEnemiesForDraw, EnemyCount);
+		pGUI->DrawBattle(BEnemiesForDraw, GetTotalEnemiesCount());
 		PrintStatus(pGUI, currentTime);
 
 

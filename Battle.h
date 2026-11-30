@@ -16,7 +16,11 @@ class Battle
 {
 private:
 	Castle BCastle;
-	int EnemyCount;	//the actual number of enemies in the game
+	int TotalEnemiesCount;
+	int EnemyCount_RegA;	//the actual number of enemies in the game
+	int EnemyCount_RegB;
+	int EnemyCount_RegC;
+	int EnemyCount_RegD;
 	Enemy * BEnemiesForDraw[MaxEnemyCount]; // This Array of Pointers is used for drawing elements in the GUI
 								  			// No matter what list type you are using to hold enemies, 
 											// you must pass the enemies to the GUI function as an array of enemy pointers. 
@@ -26,7 +30,10 @@ private:
 
 
 	Queue<Enemy> InactiveEnemies;
-	LinkedList<Enemy> ActiveEnemies;
+	LinkedList<Enemy> ActiveEnemies_RegA;
+	LinkedList<Enemy> ActiveEnemies_RegB;
+	LinkedList<Enemy> ActiveEnemies_RegC;
+	LinkedList<Enemy> ActiveEnemies_RegD;
 	Queue<Enemy> KilledEnemies;
 	int KilledCount[NoOfRegions];      // killed enemies so far, per region
 	//
@@ -41,6 +48,7 @@ public:
 	Castle * GetCastle();
 	void RunSimulation();
 	void MoveEnemies();
+	int GetTotalEnemiesCount();
 
 	int ShowModeMenu(); // Menu: returns 0 --> Interactive, 1 --> Silent
 
