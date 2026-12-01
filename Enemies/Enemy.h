@@ -20,6 +20,8 @@ enum EnemyState {
 	KILLED ,
 	FROZEN
 };
+class Battle;
+
 class Enemy
 {
 
@@ -40,7 +42,9 @@ protected:
 	EnemyState State;	//The state of the enemy (active, killed, frozed, inactive)
 	double FirstShotTime; // يحسب اول مره enemy اتضرب فيها لحساب ال kill delay
 	int MoveCounter;
-
+	double KillTime;
+	bool WasShot; // هل اتضرب
+	bool WasKilled; //هل اتقتل 
 
 public:
 	Enemy( int id,color r_c, REGION r_region, int d = MaxDistance);
@@ -86,16 +90,30 @@ public:
 
 	void SetFirstShotTime(double time);
 	double GetFirstShotTime() const;
+	void RecordFirstShot(double currentTime);
+	void RecordKill(double currentTime);
 
+	double GetKillTime() const;
+
+	double GetFirstShotDelay() const;
+	double GetKillDelay() const;
+	double GetLifetime() const;
 	// Virtual Functions: ----------------
 
 	void DecrementDist();
 	virtual void Move() = 0;	//All enemies can move
-	//virtual void Act() = 0;	//Acting means fighting or healing
-
-	//
-	// TODO: Add More Member Functions As Needed
-	//
+	virtual void Act() = 0;	//Acting means fighting or healing
+	virtual void Act(Battle& battle)
+	{
+		Act();
+	}
+	void ApplyDamage(double damage); // يستقبل الضرر
+	void ApplyHealing(double amount); // يستقبل العلاج
+	bool IsAlive() const; // هل عايش ولا لا 
+	// Reload Operations
+	bool CanAct() const; // هل جاهز 
+	void StartReload(); //يبدأ تحميل 
+	void UpdateReload(); // يعمل upadate لحد ما يخلص ويبقي جاهز
 	void MoveAccordingToHealth();
 };
 
