@@ -64,11 +64,13 @@ public:
 	void UpdateEnemiesForDraw(); 
 
 	//void KillRandomEnemies();  // we don't need it anymore in phase 2
-	 
+	
 	
 
-	//
-	// TODO: Add More Member Functions As Needed
-	//
+	int GetActiveEnemiesCount();
+	Enemy* GetActiveEnemy(int index);
+
+	void PerformEnemyActions();
+	void UpdateTowerFreezing();
 };
 

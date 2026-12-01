@@ -355,7 +355,10 @@ void Battle::RunSimulation()
 	// Step 2: 	Loop until no inactive and no active enemies are left
 	while ((!InactiveEnemies.IsEmpty() || GetTotalEnemiesCount() > 0) && currentTime <= endTime)
 	{
+
 		MoveArrivedEnemies(currentTime);
+		PerformEnemyActions();
+	
 
 		// Step 3: Prepare enemies for GUI
 		UpdateEnemiesForDraw();
@@ -370,6 +373,10 @@ void Battle::RunSimulation()
 
 		// Step 6: move enemies to the next step
 		MoveEnemies();
+
+		// End the current time step
+		UpdateTowerFreezing();
+
 		currentTime++;
 
 
@@ -402,5 +409,85 @@ Enemy* Battle::CreateEnemy(const EnemyData& data)
 
 	default:
 		return nullptr;
+	}
+}
+int Battle::GetActiveEnemiesCount()
+{
+	return GetTotalEnemiesCount();
+}
+Enemy* Battle::GetActiveEnemy(int index)
+{
+	if (index < 0)
+		return nullptr;
+
+	Enemy* pEnemy = nullptr;
+
+	int countA = ActiveEnemies_RegA.GetCount();
+	int countB = ActiveEnemies_RegB.GetCount();
+	int countC = ActiveEnemies_RegC.GetCount();
+	int countD = ActiveEnemies_RegD.GetCount();
+
+	if (index < countA)
+	{
+		ActiveEnemies_RegA.GetAt(index, pEnemy);
+		return pEnemy;
+	}
+
+	index -= countA;
+
+	if (index < countB)
+	{
+		ActiveEnemies_RegB.GetAt(index, pEnemy);
+		return pEnemy;
+	}
+
+	index -= countB;
+
+	if (index < countC)
+	{
+		ActiveEnemies_RegC.GetAt(index, pEnemy);
+		return pEnemy;
+	}
+
+	index -= countC;
+
+	if (index < countD)
+	{
+		ActiveEnemies_RegD.GetAt(index, pEnemy);
+		return pEnemy;
+	}
+
+	return nullptr;
+}
+void Battle::PerformEnemyActions()
+{
+	int count = GetActiveEnemiesCount();
+
+	for (int i = 0; i < count; i++)
+	{
+		Enemy* pEnemy = GetActiveEnemy(i);
+
+		if (pEnemy == nullptr)
+			continue;
+
+		if (pEnemy->GetEnemyState() != ACTIVE)
+			continue;
+
+		if (pEnemy->CanAct())
+			pEnemy->Act(*this);
+		else
+			pEnemy->UpdateReload();
+	}
+}
+void Battle::UpdateTowerFreezing()
+{
+	for (int i = 0; i < NoOfRegions; i++)
+	{
+		REGION region = (REGION)i;
+
+		if (BCastle.GetTowerIsFrozen(region))
+		{
+			BCastle.SetTowerFrozen(region, false);
+		}
 	}
 }
