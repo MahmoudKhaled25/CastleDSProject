@@ -1,6 +1,5 @@
 #include "Enemy.h"
 
-
 Enemy::Enemy( int id,color r_c, REGION r_region, int d)
 {
 	ID = id;
@@ -132,7 +131,7 @@ void Enemy::SetOriginalHealth(double health)
 
 void Enemy::SetPower(double power)
 {
-	Power = power;
+	Power = (power > 0) ? power : 0;
 }
 
 void Enemy::SetReloadPeriod(int reloadPeriod)

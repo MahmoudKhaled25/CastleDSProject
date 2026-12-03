@@ -3,7 +3,7 @@
 #include "..\Defs.h"
 #include "..\CMUgraphicsLib\CMUgraphics.h"
 #include "..\GUI\GUI.h"
-
+#include "../Enemies/Enemy.h"
 #include "Tower.h"
 
 class Castle
@@ -35,4 +35,5 @@ public:
 
     // Initialize all towers  TH , N , TP
     void SetAllTowersData(double health, int n, double power);
+    double CalculateTowerPriority(REGION region, const Enemy& enemy, double maxPower) const;
 };

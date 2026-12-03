@@ -72,5 +72,9 @@ public:
 
 	void PerformEnemyActions();
 	void UpdateTowerFreezing();
+
+	LinkedList<Enemy>* GetEnemiesInRegion(REGION region); // العدد في كل منطقه
+	double GetMaxPowerInRegion(REGION region); // اعلي باور في كل منطقه
+	int SelectTopPriorityEnemies(REGION region, Enemy* selectedEnemies[], int maxTargets);
 };
 

@@ -28,10 +28,7 @@ double Fighter::CalculateTowerDamage() const
 
     return (K * Power) / Distance;
 }
-void Fighter::Act()
-{
-    return;
-}
+
 void Fighter::Act(Battle& battle)
 {
     if (!CanAct())
@@ -54,4 +51,8 @@ void Fighter::Act(Battle& battle)
     castle->SetTowerHealth(Region, towerHealth - damage);
 
     StartReload();
+}
+EnemyType Fighter::GetType() const
+{
+    return FIGHTER;
 }

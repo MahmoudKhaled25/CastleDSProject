@@ -1,5 +1,6 @@
 #pragma once
 #include "..\Defs.h"
+#include"../Enemies/Enemy.h"
 class Tower
 {
 private: //encapsulation 
@@ -31,5 +32,7 @@ public:
 
 	void SetFreezeTime(double time);
 	double GetFreezeTime() const;
+
+	double CalculatePriority(const Enemy& enemy, double maxPower) const; 
 };
 

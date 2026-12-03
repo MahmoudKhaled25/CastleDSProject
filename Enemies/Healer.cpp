@@ -17,10 +17,7 @@ void Healer::Move()
 {
     MoveAccordingToHealth();
 }
-void Healer::Act()
-{
-    return;
-}
+
 bool Healer::CanHealTarget(const Enemy* target) const
 {
     if (State != ACTIVE || target == nullptr)
@@ -77,4 +74,8 @@ void Healer::Act(Battle& battle)
 
     if (healedAny)
         StartReload();
+}
+EnemyType Healer::GetType() const
+{
+    return HEALER;
 }

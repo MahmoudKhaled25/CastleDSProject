@@ -12,6 +12,6 @@ public:
         int reloadPeriod, double arrivalTime);
 
     void Move() override;
-    void Act() override;
 	void Act(Battle& battle) override;
+    EnemyType GetType() const override;
 };

@@ -491,3 +491,127 @@ void Battle::UpdateTowerFreezing()
 		}
 	}
 }
+LinkedList<Enemy>* Battle::GetEnemiesInRegion(REGION region)
+{
+	switch (region)
+	{
+	case A_REG:
+		return &ActiveEnemies_RegA;
+
+	case B_REG:
+		return &ActiveEnemies_RegB;
+
+	case C_REG:
+		return &ActiveEnemies_RegC;
+
+	case D_REG:
+		return &ActiveEnemies_RegD;
+
+	default:
+		return nullptr;
+	}
+}
+double Battle::GetMaxPowerInRegion(REGION region)
+{
+	LinkedList<Enemy>* enemies = GetEnemiesInRegion(region);
+
+	if (enemies == nullptr)
+		return 0;
+
+	double maxPower = 0;
+
+	for (int i = 0; i < enemies->GetCount(); i++)
+	{
+		Enemy* currentEnemy = nullptr;
+
+		if (!enemies->GetAt(i, currentEnemy) || currentEnemy == nullptr)
+			continue;
+
+		if (currentEnemy->GetEnemyState() != ACTIVE &&
+			currentEnemy->GetEnemyState() != FROZEN)
+			continue;
+
+		if (currentEnemy->GetHealth() <= 0)
+			continue;
+
+		if (currentEnemy->GetPower() > maxPower)
+		{
+			maxPower = currentEnemy->GetPower();
+		}
+	}
+
+	return maxPower;
+}
+int Battle::SelectTopPriorityEnemies(REGION region, Enemy* selectedEnemies[], int maxTargets)
+{
+	if (selectedEnemies == nullptr || maxTargets <= 0)
+		return 0;
+
+	LinkedList<Enemy>* enemies = GetEnemiesInRegion(region);
+
+	if (enemies == nullptr)
+		return 0;
+
+	int selectedCount = 0;
+
+	int enemyCount = enemies->GetCount();
+
+	if (maxTargets > enemyCount)
+		maxTargets = enemyCount;
+
+	double maxPower = GetMaxPowerInRegion(region);
+
+	while (selectedCount < maxTargets)
+	{
+		Enemy* bestEnemy = nullptr;
+
+		double highestPriority = -1;
+
+		for (int i = 0; i < enemies->GetCount(); i++)
+		{
+			Enemy* currentEnemy = nullptr;
+
+			if (!enemies->GetAt(i, currentEnemy) || currentEnemy == nullptr)
+				continue;
+
+			if (currentEnemy->GetEnemyState() != ACTIVE &&
+				currentEnemy->GetEnemyState() != FROZEN)
+				continue;
+
+			if (currentEnemy->GetHealth() <= 0)
+				continue;
+
+			bool alreadySelected = false;
+
+			for (int j = 0; j < selectedCount; j++)
+			{
+				if (selectedEnemies[j] == currentEnemy)
+				{
+					alreadySelected = true;
+					break;
+				}
+			}
+
+			if (alreadySelected)
+				continue;
+
+			double currentPriority =
+				BCastle.CalculateTowerPriority(region, *currentEnemy, maxPower);
+
+			if (currentPriority > highestPriority)
+			{
+				highestPriority = currentPriority;
+				bestEnemy = currentEnemy;
+			}
+		}
+
+		if (bestEnemy == nullptr)
+			break;
+
+		selectedEnemies[selectedCount] = bestEnemy;
+
+		selectedCount++;
+	}
+
+	return selectedCount;
+}

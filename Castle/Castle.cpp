@@ -1,6 +1,6 @@
 #include "Castle.h"
-
 #include "..\GUI\GUI.h"
+#include "../Enemies/Enemy.h"
 
 Castle::Castle()
 {
@@ -75,4 +75,8 @@ void Castle::SetAllTowersData(double health, int n, double power)
         Towers[i].SetMaxEnemies(n);
         Towers[i].SetPower(power);
     }
+}
+double Castle::CalculateTowerPriority(REGION region, const Enemy& enemy, double maxPower) const
+{
+    return Towers[region].CalculatePriority(enemy, maxPower);
 }

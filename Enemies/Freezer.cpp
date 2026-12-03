@@ -16,10 +16,7 @@ void Freezer::Move()
 {
     MoveAccordingToHealth();
 }
-void Freezer::Act()
-{
-    return;
-}
+
 void Freezer::Act(Battle& battle)
 {
     if (!CanAct())
@@ -56,4 +53,8 @@ void Freezer::Act(Battle& battle)
     }
 
     StartReload();
+}
+EnemyType Freezer::GetType() const
+{
+	return FREEZER;
 }
