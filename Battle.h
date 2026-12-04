@@ -72,5 +72,8 @@ public:
 
 	void PerformEnemyActions();
 	void UpdateTowerFreezing();
+
+	LinkedList<Enemy>* GetEnemiesInRegion(REGION region); // العدد في كل منطقه
+	double GetMaxPowerInRegion(REGION region); // اعلي باور في كل منطقه
 };
 

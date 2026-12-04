@@ -20,6 +20,12 @@ enum EnemyState {
 	KILLED ,
 	FROZEN
 };
+// Enemy Type
+enum EnemyType {
+	FIGHTER,
+	FREEZER,
+	HEALER
+};
 class Battle;
 
 class Enemy
@@ -102,11 +108,9 @@ public:
 
 	void DecrementDist();
 	virtual void Move() = 0;	//All enemies can move
-	virtual void Act() = 0;	//Acting means fighting or healing
-	virtual void Act(Battle& battle)
-	{
-		Act();
-	}
+	virtual void Act(Battle& battle) = 0;
+	virtual EnemyType GetType() const = 0;
+
 	void ApplyDamage(double damage); // يستقبل الضرر
 	void ApplyHealing(double amount); // يستقبل العلاج
 	bool IsAlive() const; // هل عايش ولا لا 
