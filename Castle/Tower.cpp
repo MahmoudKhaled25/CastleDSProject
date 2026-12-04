@@ -9,6 +9,8 @@ Tower::Tower()
 	FreezeTime = 0;
 	accumulatedIce = 0;
 	isFrozen = false;
+	totalShots = 0;
+	iceShots = 0;
 }
 
 
@@ -79,42 +81,113 @@ double Tower::GetFreezeTime() const
 {
 	return FreezeTime;
 }
-double Tower::CalculatePriority(const Enemy& enemy, double maxPower) const
-{
-	if (enemy.GetEnemyState() != ACTIVE && enemy.GetEnemyState() != FROZEN)
-		return -1;
-	double typeScore = 0.0;
-	double distanceScore = 0.0;
-	double powerScore = 0.0;
-	double healthScore = 0.0;
-	double stateScore = 0.0;
-	// type 
-	switch (enemy.GetType())
-	{
-		case FREEZER:
-			typeScore = 1.0;
-			break;
-		case HEALER:
-			typeScore = 0.7;
-			break;
-		case FIGHTER:
-			typeScore = 0.4;
-			break;
-	}
-	//distance
-	double distance = enemy.GetDistance();
-	distanceScore =(MaxDistance - distance) / (double)(MaxDistance - MinDistance);
-	//power
-	if (maxPower > 0)
-		powerScore = enemy.GetPower() / maxPower;
-	//health
-	if (enemy.GetOriginalHealth() > 0)
-		healthScore = 1.0 - (enemy.GetHealth() / enemy.GetOriginalHealth());
-	//state
-	if (enemy.GetEnemyState() == ACTIVE)
-		stateScore = 1.0;
-	else if (enemy.GetEnemyState() == FROZEN)
-		stateScore = 0.5;
 
-	return 100.0*(0.30 * typeScore +0.25 * distanceScore +0.20 * powerScore +0.15 * healthScore +0.10 * stateScore);
+bool Tower::IsDestroyed() const
+{
+	return Health <= 0;
+}
+
+bool Tower::CanAct() const
+{
+	return !IsDestroyed() && !isFrozen;
+}
+
+bool Tower::CanFireIce() const
+{
+	return (iceShots + 1) * 5 <= (totalShots + 1);
+}
+
+void Tower::TakeDamage(double damage)
+{
+	if (damage > 0)
+		SetHealth(Health - damage);
+}
+
+void Tower::ApplyFreeze(double iceAmount)
+{
+	if (IsDestroyed() || iceAmount <= 0)
+		return;
+
+	accumulatedIce += iceAmount;
+
+	if (accumulatedIce >= TowerAccumulatedIceThreshold)
+	{
+		isFrozen = true;
+		FreezeTime = 2; 
+		accumulatedIce = 0;
+	}
+}
+
+void Tower::UpdateFreeze()
+{
+	if (isFrozen)
+	{
+		FreezeTime--;
+		if (FreezeTime <= 0)
+		{
+			FreezeTime = 0;
+			isFrozen = false;
+		}
+	}
+}
+
+double Tower::CalculateEnemyDamage(Enemy*enemy) const
+{
+	if (enemy->GetEnemyState() != ACTIVE || enemy->GetDistance() <= 0)
+		return 0;
+
+	double k = (enemy->GetType() == HEALER) ? 2.0 : 1.0;
+	double damage = (1.0 / enemy->GetDistance()) * Power * (1.0 / k);
+	return damage;
+}
+
+
+
+Enemy** Tower::Attack(Enemy* targets[], int currentTimeStep)
+{
+	if (isFrozen)
+	{
+		UpdateFreeze();
+		return nullptr; 
+	}
+
+	if (IsDestroyed())
+		return nullptr;
+
+	int limit = (MaxEnemies < mostEnemiesCanAttack) ? MaxEnemies : mostEnemiesCanAttack;
+
+	Enemy** killed = new Enemy * [limit+1];
+	for (int i= 0; i <= limit; i++) {
+		killed[i] = NULL;
+	}
+	int killedCount = 0;
+	for (int i = 0; i < limit; i++)
+	{
+		Enemy* target = targets[i];
+		if (target != nullptr && target->IsAlive())
+		{
+			if (target->GetFirstShotTime() == -1)
+			{
+				target->SetFirstShotTime(currentTimeStep);
+			}
+			if (CanFireIce() && !target->IsFrozen())
+			{
+				target->Freeze();
+				iceShots++;
+				totalShots++;
+			}
+			else {
+				double damage = CalculateEnemyDamage(target);
+				target->TakeDamage(damage);
+				totalShots++;
+				if (target->GetHealth() <= 0)
+				{
+					target->SetKillTime(currentTimeStep);
+					killed[killedCount] = target;
+					killedCount++;
+				}
+			}
+		}
+	}
+	return killed;
 }

@@ -40,14 +40,19 @@ private:
 	// TODO: Add More Data Members As Needed
 	//
 
-public:
 	
+
+public:
+
+	LinkedList<Enemy>* allActiveEnemies[NoOfRegions];
+	Enemy *enemiesShouldKill[NoOfRegions][mostEnemiesCanAttack];
+		
 	Battle();
 	void PrintStatus(GUI* pGUI, int currentTime);
 	void AddEnemy(Enemy* Ptr);
 	Castle * GetCastle();
 	void RunSimulation();
-	void MoveEnemies();
+	void MoveEnemies(Enemy* enemy);
 	int GetTotalEnemiesCount();
 
 	int ShowModeMenu(); // Menu: returns 0 --> Interactive, 1 --> Silent
@@ -61,19 +66,22 @@ public:
 
 	void MoveArrivedEnemies(int currentTime); // to move inactive enemies to active state when their time is coming
 
-	void UpdateEnemiesForDraw(); 
+	void UpdateEnemiesForDraw(int index, Enemy* enemy);
+
+	void CalculatePriority( Enemy* enemy) ;
 
 	//void KillRandomEnemies();  // we don't need it anymore in phase 2
 	
 	
 
-	int GetActiveEnemiesCount();
-	Enemy* GetActiveEnemy(int index);
 
+
+	/*
 	void PerformEnemyActions();
 	void UpdateTowerFreezing();
 
 	LinkedList<Enemy>* GetEnemiesInRegion(REGION region); // العدد في كل منطقه
 	double GetMaxPowerInRegion(REGION region); // اعلي باور في كل منطقه
+	*/
 };
 

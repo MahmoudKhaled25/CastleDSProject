@@ -35,5 +35,7 @@ public:
 
     // Initialize all towers  TH , N , TP
     void SetAllTowersData(double health, int n, double power);
-    double CalculateTowerPriority(REGION region, const Enemy& enemy, double maxPower) const;
+   // double CalculateTowerPriority(REGION region, const Enemy& enemy, double maxPower) const;
+
+    Tower* GetTower(REGION TowerRegion);
 };
