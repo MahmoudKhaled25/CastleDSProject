@@ -41,7 +41,7 @@ protected:
 	double OriginalHealth;
 	double Power;	//Enemy power
 
-	int ReloadPeriod;  // Relod time
+	int ReloadPeriod;  // Reload time
 	int ReloadRemaining;
 	int FreezeRemaining;
 	double ArrivalTime;
