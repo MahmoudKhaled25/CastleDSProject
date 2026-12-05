@@ -1,6 +1,6 @@
 #include "Tower.h"
 #include "../Enemies/Enemy.h"
-
+#include <cstdlib>
 Tower::Tower()
 {
 	SetHealth(TowerInitHealth);
@@ -37,10 +37,12 @@ double Tower::GetPower() const {
 }
 void Tower::SetMaxEnemies(int n)
 {
-	if (n > 0)
-		MaxEnemies = n;
-	else
+	if (n <= 0)
 		MaxEnemies = 0;
+	else if (n > mostEnemiesCanAttack)
+		MaxEnemies = mostEnemiesCanAttack;
+	else
+		MaxEnemies = n;
 }
 
 int Tower::GetMaxEnemies() const
@@ -94,7 +96,12 @@ bool Tower::CanAct() const
 
 bool Tower::CanFireIce() const
 {
-	return (iceShots + 1) * 5 <= (totalShots + 1);
+	// ice shots never exceed 20% of all shots
+	if ((iceShots + 1) * 5 > (totalShots + 1))
+		return false;
+
+	// random decision (30% chance when allowed)
+	return (rand() % 100) < 30;
 }
 
 void Tower::TakeDamage(double damage)
@@ -154,7 +161,7 @@ Enemy** Tower::Attack(Enemy* targets[], int currentTimeStep)
 	if (IsDestroyed())
 		return nullptr;
 
-	int limit = (MaxEnemies < mostEnemiesCanAttack) ? MaxEnemies : mostEnemiesCanAttack;
+	int limit = MaxEnemies;
 
 	Enemy** killed = new Enemy * [limit+1];
 	for (int i= 0; i <= limit; i++) {

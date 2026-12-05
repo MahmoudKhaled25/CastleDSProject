@@ -68,6 +68,7 @@ int Battle::ShowModeMenu()
 
 Battle::Battle()
 {
+	srand(1);
 	TotalEnemiesCount =0;
 
 	allActiveEnemies[A_REG] = &ActiveEnemies_RegA;
@@ -88,62 +89,6 @@ void Battle::AddEnemy(Enemy* Ptr)
 	// It only makes the first free pointer in the array
 	// points to the same enemy pointed to by "Ptr"
 }
-
-
-
-//int* Battle::GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount)
-//{
-//	mt19937 gen(
-//		chrono::high_resolution_clock::now().time_since_epoch().count()
-//	);
-//	selectedCount = 0;
-//
-//	if (list == nullptr)
-//		return nullptr;
-//
-//	int size = list->GetCount();
-//
-//	uniform_int_distribution<int> countDist(1, 4);
-//
-//	selectedCount = countDist(gen);
-//
-//	int* ids = list->GetAllIds();
-//	if (ids == NULL) {
-//		selectedCount = 0;
-//		return NULL;
-//	}
-//
-//	shuffle(ids, ids + size, gen);
-//
-//	int* killedArr = new int[selectedCount];
-//
-//	for (int i = 0; i < selectedCount; i++)
-//	{
-//		killedArr[i] = ids[i];
-//	}
-//
-//	delete[] ids;
-//
-//	return killedArr;
-//}							
-
-//void Battle::KillRandomEnemies()
-//{
-//	if (ActiveEnemies.GetCount() <= 5)
-//		return;
-//	int selectedCount;
-//	int* ids = GetRandomIDs(&ActiveEnemies, selectedCount);
-//	for (int i = 0; i < selectedCount; i++) {
-//		Enemy* killed = ActiveEnemies.RemoveWithID(ids[i]);
-//		if (killed)
-//		{
-//			killed->SetEnemyState(KILLED);
-//			KilledCount[killed->GetRegion()]++;
-//			KilledEnemies.Enqueue(killed);
-//		}
-//	}
-//	delete[] ids;
-//}			
 		
 
 int Battle::GetTotalEnemiesCount() {
@@ -215,7 +160,6 @@ void Battle::MoveArrivedEnemies(int currentTime)
 
 void Battle::UpdateEnemiesForDraw(int index ,Enemy *enemy)
 {
-
 	if (enemy)
 	{
 		BEnemiesForDraw[index] = enemy;
@@ -242,7 +186,6 @@ void Battle::PrintStatus(GUI* pGUI, int currentTime)
 {
 	// count active enemies per region
 	int activeCount[NoOfRegions] = { ActiveEnemies_RegA.GetCount(), ActiveEnemies_RegB.GetCount(), ActiveEnemies_RegC.GetCount(), ActiveEnemies_RegD.GetCount() };
-	Enemy* pEnemy = nullptr;
 	const char names[NoOfRegions] = { 'A', 'B', 'C', 'D' };
 	string lines[NoOfRegions + 1];
 
@@ -251,11 +194,35 @@ void Battle::PrintStatus(GUI* pGUI, int currentTime)
 	for (int r = 0; r < NoOfRegions; r++)
 	{
 		REGION reg = (REGION)r;
+
+		// count active enemies of each type in this region
+		int fighters = 0, healers = 0, freezers = 0;
+		Enemy* pEnemy = nullptr;
+		for (int j = 0; j < allActiveEnemies[r]->GetCount(); j++)
+		{
+			if (allActiveEnemies[r]->GetAt(j, pEnemy) && pEnemy != nullptr)
+			{
+				switch (pEnemy->GetType())
+				{
+				case FIGHTER:
+					fighters++;
+					break;
+				case HEALER:
+					healers++;
+					break;
+				case FREEZER:
+					freezers++;
+					break;
+				}
+			}
+		}
+
 		lines[r + 1] = string("Region ") + names[r]
 			+ " | Tower HP: " + to_string((int)BCastle.GetTowerHealth(reg))
 			+ " | Power: " + to_string((int)BCastle.GetTowerPower(reg))
 			+ " | N: " + to_string(BCastle.GetTowerMaxEnemies(reg))
 			+ " | Active: " + to_string(activeCount[r])
+			+ " (F:" + to_string(fighters) + " H:" + to_string(healers) + " Z:" + to_string(freezers) + ")"
 			+ " | Killed: " + to_string(KilledCount[r]);
 	}
 
@@ -297,7 +264,8 @@ void Battle::RunSimulation()
 		Enemy* pEnemy = nullptr;
 		int index = 0;
 		for (int i = 0; i < NoOfRegions; i++) {
-			for (int j = 0; j < mostEnemiesCanAttack; j++) {
+			int n = BCastle.GetTowerMaxEnemies((REGION)i); // gets each tower max enemies by casting i variable and passing it to the method
+			for (int j = 0; j < n; j++) {
 				enemiesShouldKill[i][j] = NULL;
 			}
 		}
@@ -429,13 +397,14 @@ void Battle::CalculatePriority(Enemy* enemy)
 	double priority = (100.0 * (0.30 * typeScore + 0.25 * distanceScore + 0.20 * powerScore + 0.15 * healthScore + 0.10 * stateScore));
 	enemy->SetPriority(priority);
 	int reg = enemy->GetRegion();
-	for (int i = 0; i < mostEnemiesCanAttack; i++) {
+	int n = BCastle.GetTowerMaxEnemies((REGION)reg);
+	for (int i = 0; i < n; i++) {
 		if (enemiesShouldKill[reg][i] == NULL) {
 			enemiesShouldKill[reg][i] = enemy;
 			break;
 		}
 		else if (priority > enemiesShouldKill[reg][i]->GetPriority()) {
-			for (int j = mostEnemiesCanAttack - 1; j > i; j--) {
+			for (int j = n - 1; j > i; j--) {
 				enemiesShouldKill[reg][j] = enemiesShouldKill[reg][j - 1];
 			}
 			enemiesShouldKill[reg][i] = enemy;
@@ -443,6 +412,7 @@ void Battle::CalculatePriority(Enemy* enemy)
 		}
 	}
 }
+
 
 /*
 Enemy* Battle::GetActiveEnemy(int index)

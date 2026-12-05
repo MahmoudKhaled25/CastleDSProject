@@ -43,7 +43,10 @@ void Freezer::Act(Battle& battle)
     if (castle->GetTowerIsFrozen(region))
         return;
 
-    double iceAmount = GetPower() / 3.0;  // او علي 2
+    double iceAmount = GetPower() / 3.0;
+    double maxSingleShot = TowerAccumulatedIceThreshold / 2.0;   // a single shot can never freeze the tower
+    if (iceAmount > maxSingleShot)
+        iceAmount = maxSingleShot;
 
     castle->GetTower(region)->ApplyFreeze(iceAmount);
 

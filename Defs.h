@@ -10,7 +10,7 @@
 #define TowerInitHealth 200
 
 #define maxPower 500
-#define mostEnemiesCanAttack 6
+#define mostEnemiesCanAttack MaxEnemyCount
 #define TowerAccumulatedIceThreshold 50
 
 //The four regions: A, B, C , and D
