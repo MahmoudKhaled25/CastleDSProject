@@ -70,6 +70,11 @@ Battle::Battle()
 {
 	TotalEnemiesCount =0;
 
+	allActiveEnemies[A_REG] = &ActiveEnemies_RegA;
+	allActiveEnemies[B_REG] = &ActiveEnemies_RegB;
+	allActiveEnemies[C_REG] = &ActiveEnemies_RegC;
+	allActiveEnemies[D_REG] = &ActiveEnemies_RegD;
+
 	for (int i = 0; i < NoOfRegions; i++)
 		KilledCount[i] = 0;
 }
@@ -208,88 +213,20 @@ void Battle::MoveArrivedEnemies(int currentTime)
 	}
 }
 
-void Battle::UpdateEnemiesForDraw()
+void Battle::UpdateEnemiesForDraw(int index ,Enemy *enemy)
 {
 
-	int i = 0;
-	for (int j = 0; j < ActiveEnemies_RegA.GetCount(); j++)
+	if (enemy)
 	{
-
-		if (!ActiveEnemies_RegA.GetAt(j, BEnemiesForDraw[i]))
-		{
-			break;
-		}
-		i++;
-	}
-	for (int j = 0; j < ActiveEnemies_RegB.GetCount(); j++)
-	{
-
-		if (!ActiveEnemies_RegB.GetAt(j, BEnemiesForDraw[i]))
-		{
-			break;
-		}
-		i++;
-	}
-	for (int j = 0; j < ActiveEnemies_RegC.GetCount(); j++)
-	{
-
-		if (!ActiveEnemies_RegC.GetAt(j, BEnemiesForDraw[i]))
-		{
-			break;
-		}
-		i++;
-	}
-	for (int j = 0; j < ActiveEnemies_RegD.GetCount(); j++)
-	{
-
-		if (!ActiveEnemies_RegD.GetAt(j, BEnemiesForDraw[i]))
-		{
-			break;
-		}
-		i++;
+		BEnemiesForDraw[index] = enemy;
 	}
 }
 
-void Battle::MoveEnemies()
+void Battle::MoveEnemies(Enemy* enemy)
 {
-	Enemy* pEnemy = nullptr;
-	EnemyCount_RegA = ActiveEnemies_RegA.GetCount();
-	EnemyCount_RegB = ActiveEnemies_RegB.GetCount();
-	EnemyCount_RegC = ActiveEnemies_RegC.GetCount();
-	EnemyCount_RegD = ActiveEnemies_RegD.GetCount();
 
-	for (int j = 0; j < EnemyCount_RegA; j++)
-	{
+	enemy->Move();
 
-		if (ActiveEnemies_RegA.GetAt(j, pEnemy) && pEnemy != nullptr)
-		{
-			pEnemy->Move();
-		}
-	}
-	for (int j = 0; j < EnemyCount_RegB; j++)
-	{
-
-		if (ActiveEnemies_RegB.GetAt(j, pEnemy) && pEnemy != nullptr)
-		{
-			pEnemy->Move();
-		}
-	}
-	for (int j = 0; j < EnemyCount_RegC; j++)
-	{
-
-		if (ActiveEnemies_RegC.GetAt(j, pEnemy) && pEnemy != nullptr)
-		{
-			pEnemy->Move();
-		}
-	}
-	for (int j = 0; j < EnemyCount_RegD; j++)
-	{
-
-		if (ActiveEnemies_RegD.GetAt(j, pEnemy) && pEnemy != nullptr)
-		{
-			pEnemy->Move();
-		}
-	}
 }
 
 Castle* Battle::GetCastle()
@@ -348,36 +285,75 @@ void Battle::RunSimulation()
 	}
 
 	int currentTime = 0;
-	int endTime = 500 ; // Temporary
 	Point p;
 	
-
+	Enemy** killedList;
 	// Step 2: 	Loop until no inactive and no active enemies are left
-	while ((!InactiveEnemies.IsEmpty() || GetTotalEnemiesCount() > 0) && currentTime <= endTime)
+	while (!InactiveEnemies.IsEmpty() || GetTotalEnemiesCount() > 0)
 	{
 
 		MoveArrivedEnemies(currentTime);
-		PerformEnemyActions();
-	
+		//PerformEnemyActions();
+		Enemy* pEnemy = nullptr;
+		int index = 0;
+		for (int i = 0; i < NoOfRegions; i++) {
+			for (int j = 0; j < mostEnemiesCanAttack; j++) {
+				enemiesShouldKill[i][j] = NULL;
+			}
+		}
 
-		// Step 3: Prepare enemies for GUI
-		UpdateEnemiesForDraw();
+			for (int i = 0; i < NoOfRegions; i++) {
+				for (int j = 0; j < allActiveEnemies[i]->GetCount(); j++)
+				{
 
+					if (allActiveEnemies[i]->GetAt(j, pEnemy) && pEnemy != nullptr)
+					{
+						pEnemy->SetDrawIndex(index);
+						UpdateEnemiesForDraw(index, pEnemy);
+						index++;
+						pEnemy->Act(*this);
+
+						MoveEnemies(pEnemy);
+
+						CalculatePriority(pEnemy);
+						
+					}
+				}
+				killedList  = BCastle.GetTower((REGION)i)->Attack(enemiesShouldKill[i], currentTime);
+				if (killedList != nullptr)
+				{
+					int k = 0;
+					while (killedList[k] != NULL)
+					{
+						int deadIdx = killedList[k]->GetDrawIndex();
+						if (deadIdx >= 0 && deadIdx < index && index > 0)
+						{
+							index--;
+							BEnemiesForDraw[deadIdx] = BEnemiesForDraw[index];
+							if (BEnemiesForDraw[deadIdx] != nullptr)
+								BEnemiesForDraw[deadIdx]->SetDrawIndex(deadIdx);
+						}
+						allActiveEnemies[i]->Remove(killedList[k]);
+						KilledEnemies.Enqueue(killedList[k]);
+						k++;
+						KilledCount[(REGION)i]++;
+					}
+					delete[] killedList;
+				}
+			}
+			
+
+			// End the current time step
+			//UpdateTowerFreezing();
 		// Step 4: Draw current battle state + status bar
-		pGUI->DrawBattle(BEnemiesForDraw, GetTotalEnemiesCount());
+		pGUI->DrawBattle(BEnemiesForDraw, index);
 		PrintStatus(pGUI, currentTime);
 
 
 		// Step 5: wait for mouse click to go to the next time stmp
 		pGUI->GetPointClicked(p);
-
-		// Step 6: move enemies to the next step
-		MoveEnemies();
-
-		// End the current time step
-		UpdateTowerFreezing();
-
 		currentTime++;
+		
 
 
 
@@ -395,26 +371,80 @@ Enemy* Battle::CreateEnemy(const EnemyData& data)
 	case 1:
 		return new Fighter(data.id, data.region,
 			MaxDistance, data.health, data.power,
-			data.reload, data.arrival);
+			data.reload, data.arrival,EnemyType::FIGHTER);
 
 	case 2:
 		return new Healer(data.id, data.region,
 			MaxDistance, data.health, data.power,
-			data.reload, data.arrival);
+			data.reload, data.arrival, EnemyType::HEALER);
 
 	case 3:
 		return new Freezer(data.id, data.region,
 			MaxDistance, data.health, data.power,
-			data.reload, data.arrival);
+			data.reload, data.arrival, EnemyType::FREEZER);
 
 	default:
 		return nullptr;
 	}
 }
-int Battle::GetActiveEnemiesCount()
+
+void Battle::CalculatePriority(Enemy* enemy)
 {
-	return GetTotalEnemiesCount();
+	if (enemy->GetEnemyState() != ACTIVE && enemy->GetEnemyState() != FROZEN)
+		return;
+
+	double typeScore = 0.0;
+	double distanceScore = 0.0;
+	double powerScore = 0.0;
+	double healthScore = 0.0;
+	double stateScore = 0.0;
+	// type 
+	switch (enemy->GetType())
+	{
+	case FREEZER:
+		typeScore = 1.0;
+		break;
+	case HEALER:
+		typeScore = 0.7;
+		break;
+	case FIGHTER:
+		typeScore = 0.4;
+		break;
+	}
+	//distance
+	double distance = enemy->GetDistance();
+	distanceScore = (MaxDistance - distance) / (double)(MaxDistance - MinDistance);
+	//power
+	if (maxPower > 0)
+		powerScore = enemy->GetPower() / maxPower;
+	//health
+	if (enemy->GetOriginalHealth() > 0)
+		healthScore = 1.0 - (enemy->GetHealth() / enemy->GetOriginalHealth());
+	//state
+	if (enemy->GetEnemyState() == ACTIVE)
+		stateScore = 1.0;
+	else if (enemy->GetEnemyState() == FROZEN)
+		stateScore = 0.5;
+
+	double priority = (100.0 * (0.30 * typeScore + 0.25 * distanceScore + 0.20 * powerScore + 0.15 * healthScore + 0.10 * stateScore));
+	enemy->SetPriority(priority);
+	int reg = enemy->GetRegion();
+	for (int i = 0; i < mostEnemiesCanAttack; i++) {
+		if (enemiesShouldKill[reg][i] == NULL) {
+			enemiesShouldKill[reg][i] = enemy;
+			break;
+		}
+		else if (priority > enemiesShouldKill[reg][i]->GetPriority()) {
+			for (int j = mostEnemiesCanAttack - 1; j > i; j--) {
+				enemiesShouldKill[reg][j] = enemiesShouldKill[reg][j - 1];
+			}
+			enemiesShouldKill[reg][i] = enemy;
+			break;
+		}
+	}
 }
+
+/*
 Enemy* Battle::GetActiveEnemy(int index)
 {
 	if (index < 0)
@@ -459,6 +489,8 @@ Enemy* Battle::GetActiveEnemy(int index)
 
 	return nullptr;
 }
+
+
 void Battle::PerformEnemyActions()
 {
 	int count = GetActiveEnemiesCount();
@@ -542,4 +574,4 @@ double Battle::GetMaxPowerInRegion(REGION region)
 
 	return maxPower;
 }
-
+*/
