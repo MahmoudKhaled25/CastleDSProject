@@ -70,6 +70,12 @@ public:
 
 	void CalculatePriority( Enemy* enemy) ;
 
+
+
+	void SimulateStep(int currentTime, int& drawCount);
+	int  CheckGameResult();  // 0 running, 1 WIN, 2 LOSS, 3 DRAWN
+
+
 	//void KillRandomEnemies();  // we don't need it anymore in phase 2
 	
 	
