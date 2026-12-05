@@ -330,7 +330,8 @@ void Battle::RunSimulation()
 						{
 							index--;
 							BEnemiesForDraw[deadIdx] = BEnemiesForDraw[index];
-							BEnemiesForDraw[deadIdx]->SetDrawIndex(deadIdx);
+							if (BEnemiesForDraw[deadIdx] != nullptr)
+								BEnemiesForDraw[deadIdx]->SetDrawIndex(deadIdx);
 						}
 						allActiveEnemies[i]->Remove(killedList[k]);
 						KilledEnemies.Enqueue(killedList[k]);

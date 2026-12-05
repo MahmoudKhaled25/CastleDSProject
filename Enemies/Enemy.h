@@ -72,7 +72,7 @@ public:
 	void SetType(EnemyType type);
 	EnemyType GetType() const;
 
-	void SetPriority(int priority);
+	void SetPriority(double priority);
 	double GetPriority() const;
 
 	void SetHealth(double health);

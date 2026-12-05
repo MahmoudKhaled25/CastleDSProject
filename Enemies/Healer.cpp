@@ -44,10 +44,13 @@ bool Healer::CanHealTarget(const Enemy* target) const
 }
 void Healer::Act(Battle& battle)
 {
-    if (!CanAct())
-        return;
     if (IsFrozen()) {
         UpdateFreeze();
+        return;
+    }
+
+    if (!CanAct()) {
+        UpdateReload();
         return;
     }
 

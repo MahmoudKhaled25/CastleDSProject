@@ -133,7 +133,7 @@ void Tower::UpdateFreeze()
 
 double Tower::CalculateEnemyDamage(Enemy*enemy) const
 {
-	if (enemy->GetEnemyState() != ACTIVE || enemy->GetDistance() <= 0)
+	if (!enemy->IsAlive() || enemy->GetDistance() <= 0)
 		return 0;
 
 	double k = (enemy->GetType() == HEALER) ? 2.0 : 1.0;
@@ -166,10 +166,9 @@ Enemy** Tower::Attack(Enemy* targets[], int currentTimeStep)
 		Enemy* target = targets[i];
 		if (target != nullptr && target->IsAlive())
 		{
-			if (target->GetFirstShotTime() == -1)
-			{
-				target->SetFirstShotTime(currentTimeStep);
-			}
+
+			target->SetFirstShotTime(currentTimeStep);
+
 			if (CanFireIce() && !target->IsFrozen())
 			{
 				target->Freeze();
@@ -182,7 +181,7 @@ Enemy** Tower::Attack(Enemy* targets[], int currentTimeStep)
 				totalShots++;
 				if (target->GetHealth() <= 0)
 				{
-					target->SetKillTime(currentTimeStep);
+					target->RecordKill(currentTimeStep);
 					killed[killedCount] = target;
 					killedCount++;
 				}

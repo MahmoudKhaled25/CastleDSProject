@@ -19,8 +19,8 @@ Enemy::Enemy( int id,color r_c, REGION r_region, int d)
 	KillTime = 0;
 	WasShot = false;
 	WasKilled = false;
-	Priority = 0;
-	drawIndex = 0;
+	Priority = -1;
+	drawIndex = -1;
 }
 Enemy::Enemy(int id, color r_c, REGION r_region, int d, double health, double power, int reloadPeriod,
 	int freezeRemaining, double arrivalTime, EnemyState state, EnemyType type)
@@ -44,6 +44,7 @@ Enemy::Enemy(int id, color r_c, REGION r_region, int d, double health, double po
 	WasShot = false;
 	WasKilled = false;
 	Priority = -1;
+	drawIndex = -1;
 }
 
 Enemy::~Enemy()
@@ -193,7 +194,7 @@ EnemyType Enemy::GetType() const {
 	return Type;
 }
 
-void Enemy::SetPriority(int priority) {
+void Enemy::SetPriority(double priority) {
 	Priority = priority;
 }
 double Enemy::GetPriority() const {

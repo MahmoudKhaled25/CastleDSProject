@@ -31,12 +31,16 @@ double Fighter::CalculateTowerDamage() const
 
 void Fighter::Act(Battle& battle)
 {
-    if (!CanAct())
-        return;
     if (IsFrozen()) {
         UpdateFreeze();
         return;
     }
+
+    if (!CanAct()) {
+        UpdateReload();
+        return;
+    }
+
     Castle* castle = battle.GetCastle();
 
     if (castle == nullptr)

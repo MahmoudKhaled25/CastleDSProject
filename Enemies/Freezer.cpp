@@ -19,13 +19,16 @@ void Freezer::Move()
 
 void Freezer::Act(Battle& battle)
 {
-    if (!CanAct())
-        return;
-
     if (IsFrozen()) {
         UpdateFreeze();
         return;
     }
+
+    if (!CanAct()) {
+        UpdateReload();
+        return;
+    }
+
 
     Castle* castle = battle.GetCastle();
 
@@ -42,20 +45,7 @@ void Freezer::Act(Battle& battle)
 
     double iceAmount = GetPower() / 3.0;  // او علي 2
 
-    double totalIce =
-        castle->GetTowerAccumulatedIce(region) + iceAmount;
-
-    const double FREEZE_THRESHOLD = 10.0;
-
-    if (totalIce >= FREEZE_THRESHOLD)
-    {
-        castle->SetTowerFrozen(region, true);
-        castle->SetTowerAccumulatedIce(region, 0.0);
-    }
-    else
-    {
-        castle->SetTowerAccumulatedIce(region, totalIce);
-    }
+    castle->GetTower(region)->ApplyFreeze(iceAmount);
 
     StartReload();
 }
