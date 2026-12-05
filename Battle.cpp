@@ -94,8 +94,6 @@ void Battle::AddEnemy(Enemy* Ptr)
 int Battle::GetTotalEnemiesCount() {
 	return (ActiveEnemies_RegA.GetCount() + ActiveEnemies_RegB.GetCount() + ActiveEnemies_RegC.GetCount() + ActiveEnemies_RegD.GetCount());
 }
-
-
 bool Battle::LoadEnemiesFromFile(const std::string& fileName)
 {
 	TowerData tower;
@@ -179,9 +177,6 @@ Castle* Battle::GetCastle()
 }
 
 
-
-
-
 void Battle::PrintStatus(GUI* pGUI, int currentTime)
 {
 	// count active enemies per region
@@ -233,14 +228,14 @@ void Battle::RunSimulation()
 {
 	int mode = ShowModeMenu();
 
-	if (mode == 1) {    // Silent mode
+	if (mode == 1) {    // Silent mode (Youstena will implement it)
 		std::cout << "Silent mode is not implemented yet." << std::endl;
 		std::cout << "Press any key to exit..." << std::endl;
 		_getch();
 		return;
 	}
 
-	// Interactive mode --> the existing code continues exactly as it is
+	// Interactive mode
 	GUI* pGUI = new GUI;
 
 	// Step 1: Load enemies from input file
@@ -253,84 +248,82 @@ void Battle::RunSimulation()
 
 	int currentTime = 0;
 	Point p;
-	
-	Enemy** killedList;
-	// Step 2: 	Loop until no inactive and no active enemies are left
-	while (!InactiveEnemies.IsEmpty() || GetTotalEnemiesCount() > 0)
+
+	// Step 2: simulate until the game ends
+	while (CheckGameResult() == 0)
 	{
+		int drawCount = 0;
+		SimulateStep(currentTime, drawCount);          // everything except drawing
 
-		MoveArrivedEnemies(currentTime);
-		//PerformEnemyActions();
-		Enemy* pEnemy = nullptr;
-		int index = 0;
-		for (int i = 0; i < NoOfRegions; i++) {
-			int n = BCastle.GetTowerMaxEnemies((REGION)i); // gets each tower max enemies by casting i variable and passing it to the method
-			for (int j = 0; j < n; j++) {
-				enemiesShouldKill[i][j] = NULL;
-			}
-		}
+		pGUI->DrawBattle(BEnemiesForDraw, drawCount);  // draw
+		PrintStatus(pGUI, currentTime);                // status bar
 
-			for (int i = 0; i < NoOfRegions; i++) {
-				for (int j = 0; j < allActiveEnemies[i]->GetCount(); j++)
-				{
-
-					if (allActiveEnemies[i]->GetAt(j, pEnemy) && pEnemy != nullptr)
-					{
-						pEnemy->SetDrawIndex(index);
-						UpdateEnemiesForDraw(index, pEnemy);
-						index++;
-						pEnemy->Act(*this);
-
-						MoveEnemies(pEnemy);
-
-						CalculatePriority(pEnemy);
-						
-					}
-				}
-				killedList  = BCastle.GetTower((REGION)i)->Attack(enemiesShouldKill[i], currentTime);
-				if (killedList != nullptr)
-				{
-					int k = 0;
-					while (killedList[k] != NULL)
-					{
-						int deadIdx = killedList[k]->GetDrawIndex();
-						if (deadIdx >= 0 && deadIdx < index && index > 0)
-						{
-							index--;
-							BEnemiesForDraw[deadIdx] = BEnemiesForDraw[index];
-							if (BEnemiesForDraw[deadIdx] != nullptr)
-								BEnemiesForDraw[deadIdx]->SetDrawIndex(deadIdx);
-						}
-						allActiveEnemies[i]->Remove(killedList[k]);
-						KilledEnemies.Enqueue(killedList[k]);
-						k++;
-						KilledCount[(REGION)i]++;
-					}
-					delete[] killedList;
-				}
-			}
-			
-
-			// End the current time step
-			//UpdateTowerFreezing();
-		// Step 4: Draw current battle state + status bar
-		pGUI->DrawBattle(BEnemiesForDraw, index);
-		PrintStatus(pGUI, currentTime);
-
-
-		// Step 5: wait for mouse click to go to the next time stmp
-		pGUI->GetPointClicked(p);
+		pGUI->GetPointClicked(p);                      // wait for a click
 		currentTime++;
-		
-
-
-
 	}
 
 	delete pGUI;
 }
 
+void Battle::SimulateStep(int currentTime, int& drawCount)
+{
+	MoveArrivedEnemies(currentTime);
+	Enemy* pEnemy = nullptr;
+	int index = 0;
+	for (int i = 0; i < NoOfRegions; i++) {
+		int n = BCastle.GetTowerMaxEnemies((REGION)i); // gets each tower max enemies by casting i variable and passing it to the method
+		for (int j = 0; j < n; j++) {
+			enemiesShouldKill[i][j] = NULL;
+		}
+	}
 
+	for (int i = 0; i < NoOfRegions; i++) {
+		for (int j = 0; j < allActiveEnemies[i]->GetCount(); j++)
+		{
+
+			if (allActiveEnemies[i]->GetAt(j, pEnemy) && pEnemy != nullptr)
+			{
+				pEnemy->SetDrawIndex(index);
+				UpdateEnemiesForDraw(index, pEnemy);
+				index++;
+				pEnemy->Act(*this);
+
+				MoveEnemies(pEnemy);
+
+				CalculatePriority(pEnemy);
+
+			}
+		}
+		Enemy** killedList = BCastle.GetTower((REGION)i)->Attack(enemiesShouldKill[i], currentTime);
+		if (killedList != nullptr)
+		{
+			int k = 0;
+			while (killedList[k] != NULL)
+			{
+				int deadIdx = killedList[k]->GetDrawIndex();
+				if (deadIdx >= 0 && deadIdx < index && index > 0)
+				{
+					index--;
+					BEnemiesForDraw[deadIdx] = BEnemiesForDraw[index];
+					if (BEnemiesForDraw[deadIdx] != nullptr)
+						BEnemiesForDraw[deadIdx]->SetDrawIndex(deadIdx);
+				}
+				allActiveEnemies[i]->Remove(killedList[k]);
+				KilledEnemies.Enqueue(killedList[k]);
+				k++;
+				KilledCount[(REGION)i]++;
+			}
+			delete[] killedList;
+		}
+	}
+
+	drawCount = index;
+}
+
+int Battle::CheckGameResult()
+{
+	return (InactiveEnemies.IsEmpty() && GetTotalEnemiesCount() == 0) ? 1 : 0;
+}
 
 Enemy* Battle::CreateEnemy(const EnemyData& data)
 {
@@ -414,134 +407,4 @@ void Battle::CalculatePriority(Enemy* enemy)
 }
 
 
-/*
-Enemy* Battle::GetActiveEnemy(int index)
-{
-	if (index < 0)
-		return nullptr;
 
-	Enemy* pEnemy = nullptr;
-
-	int countA = ActiveEnemies_RegA.GetCount();
-	int countB = ActiveEnemies_RegB.GetCount();
-	int countC = ActiveEnemies_RegC.GetCount();
-	int countD = ActiveEnemies_RegD.GetCount();
-
-	if (index < countA)
-	{
-		ActiveEnemies_RegA.GetAt(index, pEnemy);
-		return pEnemy;
-	}
-
-	index -= countA;
-
-	if (index < countB)
-	{
-		ActiveEnemies_RegB.GetAt(index, pEnemy);
-		return pEnemy;
-	}
-
-	index -= countB;
-
-	if (index < countC)
-	{
-		ActiveEnemies_RegC.GetAt(index, pEnemy);
-		return pEnemy;
-	}
-
-	index -= countC;
-
-	if (index < countD)
-	{
-		ActiveEnemies_RegD.GetAt(index, pEnemy);
-		return pEnemy;
-	}
-
-	return nullptr;
-}
-
-
-void Battle::PerformEnemyActions()
-{
-	int count = GetActiveEnemiesCount();
-
-	for (int i = 0; i < count; i++)
-	{
-		Enemy* pEnemy = GetActiveEnemy(i);
-
-		if (pEnemy == nullptr)
-			continue;
-
-		if (pEnemy->GetEnemyState() != ACTIVE)
-			continue;
-
-		if (pEnemy->CanAct())
-			pEnemy->Act(*this);
-		else
-			pEnemy->UpdateReload();
-	}
-}
-void Battle::UpdateTowerFreezing()
-{
-	for (int i = 0; i < NoOfRegions; i++)
-	{
-		REGION region = (REGION)i;
-
-		if (BCastle.GetTowerIsFrozen(region))
-		{
-			BCastle.SetTowerFrozen(region, false);
-		}
-	}
-}
-LinkedList<Enemy>* Battle::GetEnemiesInRegion(REGION region)
-{
-	switch (region)
-	{
-	case A_REG:
-		return &ActiveEnemies_RegA;
-
-	case B_REG:
-		return &ActiveEnemies_RegB;
-
-	case C_REG:
-		return &ActiveEnemies_RegC;
-
-	case D_REG:
-		return &ActiveEnemies_RegD;
-
-	default:
-		return nullptr;
-	}
-}
-double Battle::GetMaxPowerInRegion(REGION region)
-{
-	LinkedList<Enemy>* enemies = GetEnemiesInRegion(region);
-
-	if (enemies == nullptr)
-		return 0;
-
-	double maxPower = 0;
-
-	for (int i = 0; i < enemies->GetCount(); i++)
-	{
-		Enemy* currentEnemy = nullptr;
-
-		if (!enemies->GetAt(i, currentEnemy) || currentEnemy == nullptr)
-			continue;
-
-		if (currentEnemy->GetEnemyState() != ACTIVE &&
-			currentEnemy->GetEnemyState() != FROZEN)
-			continue;
-
-		if (currentEnemy->GetHealth() <= 0)
-			continue;
-
-		if (currentEnemy->GetPower() > maxPower)
-		{
-			maxPower = currentEnemy->GetPower();
-		}
-	}
-
-	return maxPower;
-}
-*/
