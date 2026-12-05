@@ -76,7 +76,17 @@ void Castle::SetAllTowersData(double health, int n, double power)
         Towers[i].SetPower(power);
     }
 }
+
+Tower* Castle::GetTower(REGION TowerRegion)
+{
+    if (TowerRegion >= 0 && TowerRegion < NoOfRegions)
+        return &Towers[TowerRegion];
+    return nullptr;
+}
+
+/*
 double Castle::CalculateTowerPriority(REGION region, const Enemy& enemy, double maxPower) const
 {
     return Towers[region].CalculatePriority(enemy, maxPower);
 }
+*/

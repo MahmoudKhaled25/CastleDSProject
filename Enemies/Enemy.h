@@ -51,11 +51,14 @@ protected:
 	double KillTime;
 	bool WasShot; // هل اتضرب
 	bool WasKilled; //هل اتقتل 
+	EnemyType Type;
+	double Priority;
+	int drawIndex;
 
 public:
 	Enemy( int id,color r_c, REGION r_region, int d = MaxDistance);
 	Enemy(int id, color r_c, REGION r_region, int d, double health, double power, int reloadPeriod, int freezeRemaining
-		, double arrivalTime, EnemyState state );
+		, double arrivalTime, EnemyState state, EnemyType type);
 	virtual ~Enemy();
 
 	int GetID() const;
@@ -66,6 +69,11 @@ public:
 	void SetRegion(REGION region);
 	REGION GetRegion() const;
 
+	void SetType(EnemyType type);
+	EnemyType GetType() const;
+
+	void SetPriority(double priority);
+	double GetPriority() const;
 
 	void SetHealth(double health);
 	double GetHealth() const;
@@ -99,7 +107,11 @@ public:
 	void RecordFirstShot(double currentTime);
 	void RecordKill(double currentTime);
 
-	double GetKillTime() const;
+	void SetKillTime(int killtime);
+	int GetKillTime() const;
+
+	void SetDrawIndex(int index);
+	int GetDrawIndex() const;
 
 	double GetFirstShotDelay() const;
 	double GetKillDelay() const;
@@ -109,15 +121,17 @@ public:
 	void DecrementDist();
 	virtual void Move() = 0;	//All enemies can move
 	virtual void Act(Battle& battle) = 0;
-	virtual EnemyType GetType() const = 0;
 
-	void ApplyDamage(double damage); // يستقبل الضرر
+	void TakeDamage(double damage); // يستقبل الضرر
 	void ApplyHealing(double amount); // يستقبل العلاج
 	bool IsAlive() const; // هل عايش ولا لا 
+	bool IsFrozen() const;
 	// Reload Operations
 	bool CanAct() const; // هل جاهز 
 	void StartReload(); //يبدأ تحميل 
 	void UpdateReload(); // يعمل upadate لحد ما يخلص ويبقي جاهز
 	void MoveAccordingToHealth();
+	void Freeze();
+	void UpdateFreeze();
 };
 

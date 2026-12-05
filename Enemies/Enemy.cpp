@@ -19,9 +19,11 @@ Enemy::Enemy( int id,color r_c, REGION r_region, int d)
 	KillTime = 0;
 	WasShot = false;
 	WasKilled = false;
+	Priority = -1;
+	drawIndex = -1;
 }
 Enemy::Enemy(int id, color r_c, REGION r_region, int d, double health, double power, int reloadPeriod,
-	int freezeRemaining, double arrivalTime, EnemyState state )
+	int freezeRemaining, double arrivalTime, EnemyState state, EnemyType type)
 {
 	ID = id;
 	Clr = r_c;
@@ -34,12 +36,15 @@ Enemy::Enemy(int id, color r_c, REGION r_region, int d, double health, double po
 	FreezeRemaining = freezeRemaining;
 	ArrivalTime = arrivalTime;
 	State = state;
+	Type = type;
 	FirstShotTime = 0;
 	MoveCounter = 0;
 	SetDistance(d);
 	KillTime = 0;
 	WasShot = false;
 	WasKilled = false;
+	Priority = -1;
+	drawIndex = -1;
 }
 
 Enemy::~Enemy()
@@ -181,6 +186,21 @@ int Enemy::GetDistance() const
 	return Distance;
 }
 
+void Enemy::SetType(EnemyType type) {
+	Type = type;
+}
+
+EnemyType Enemy::GetType() const {
+	return Type;
+}
+
+void Enemy::SetPriority(double priority) {
+	Priority = priority;
+}
+double Enemy::GetPriority() const {
+	return Priority;
+}
+
 void Enemy::MoveAccordingToHealth()
 {
 	if (State != ACTIVE)
@@ -202,7 +222,7 @@ void Enemy::MoveAccordingToHealth()
 		MoveCounter = 0;
 	}
 }
-void Enemy::ApplyDamage(double damage)
+void Enemy::TakeDamage(double damage)
 {
 	if (damage <= 0 || State == INACTIVE || State == KILLED)
 		return;
@@ -229,6 +249,10 @@ bool Enemy::IsAlive() const
 {
 	return Health > 0 && State != KILLED;
 }
+bool Enemy::IsFrozen() const
+{
+	return State == FROZEN;
+}
 
 bool Enemy::CanAct() const
 {
@@ -251,9 +275,22 @@ void Enemy::RecordKill(double currentTime)
 		WasKilled = true;
 	}
 }
-double Enemy::GetKillTime() const
+void Enemy::SetKillTime(int killtime) {
+	KillTime = killtime;
+}
+
+int Enemy::GetKillTime() const
 {
 	return KillTime;
+}
+
+void Enemy::SetDrawIndex(int index) {
+	drawIndex = index;
+}
+
+int Enemy::GetDrawIndex() const
+{
+	return drawIndex;
 }
 double Enemy::GetFirstShotDelay() const
 {
@@ -275,4 +312,23 @@ double Enemy::GetLifetime() const
 		return -1;
 
 	return KillTime - ArrivalTime;
+}
+
+void Enemy::Freeze() 
+{
+	if (IsAlive()) {
+		State = FROZEN;
+		FreezeRemaining = 3;
+	}
+}
+
+void Enemy::UpdateFreeze() {
+	if (IsFrozen()) {
+		FreezeRemaining--;
+		if (FreezeRemaining <= 0) {
+			FreezeRemaining = 0;
+			State = ACTIVE;
+		}
+		return;
+	}
 }

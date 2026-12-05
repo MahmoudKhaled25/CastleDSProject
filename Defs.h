@@ -9,6 +9,10 @@
 #define MaxEnemyCount 300       // the maximum number of enemies the application can work on
 #define TowerInitHealth 200
 
+#define maxPower 500
+#define mostEnemiesCanAttack 6
+#define TowerAccumulatedIceThreshold 50
+
 //The four regions: A, B, C , and D
 enum REGION {	
 	A_REG,

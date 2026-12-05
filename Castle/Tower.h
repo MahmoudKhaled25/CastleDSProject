@@ -10,6 +10,8 @@ private: //encapsulation
 	int MaxEnemies; // the maximum number of enemies the tower can target
 	double FreezeTime; // the time for which the tower is frozen
 	double accumulatedIce; // the amount of ice accumulated on the tower
+	int totalShots;
+	int iceShots;
 	
 
 public:
@@ -33,6 +35,15 @@ public:
 	void SetFreezeTime(double time);
 	double GetFreezeTime() const;
 
-	double CalculatePriority(const Enemy& enemy, double maxPower) const; 
+	bool IsDestroyed() const;
+	bool CanAct() const;
+
+	bool CanFireIce() const;
+
+	double CalculateEnemyDamage(Enemy* enemy) const;
+	Enemy** Attack(Enemy* targets[], int currentTimeStep);
+	void TakeDamage(double damage);
+	void ApplyFreeze(double iceAmount);
+	void UpdateFreeze();
 };
 
