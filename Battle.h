@@ -10,6 +10,7 @@
 #include "DSs\Queue.h"
 #include "FileReading.h"
 #include "GUI\GUI.h"   
+#include "ModeMenu\Menu.h"
 
 // it is the controller of the project
 class Battle
@@ -54,8 +55,6 @@ public:
 	void RunSimulation();
 	void MoveEnemies(Enemy* enemy);
 	int GetTotalEnemiesCount();
-
-	int ShowModeMenu(); // Menu: returns 0 --> Interactive, 1 --> Silent
 
 	//int* GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount);  // we don't need it anymore in phase 2
 

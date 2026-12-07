@@ -278,6 +278,7 @@
     <ClCompile Include="Enemies\Healer.cpp" />
     <ClCompile Include="FileReading.cpp" />
     <ClCompile Include="GUI\GUI.cpp" />
+    <ClCompile Include="ModeMenu\Menu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Battle.h" />
@@ -313,6 +314,7 @@
     <ClInclude Include="Enemies\Healer.h" />
     <ClInclude Include="FileReading.h" />
     <ClInclude Include="GUI\GUI.h" />
+    <ClInclude Include="ModeMenu\Menu.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

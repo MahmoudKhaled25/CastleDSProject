@@ -19,6 +19,9 @@
     <Filter Include="DSs">
       <UniqueIdentifier>{7d619135-1439-44a6-9a8f-46594878416c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ModeMenu">
+      <UniqueIdentifier>{f8d2d465-ae33-4187-8964-1797f7b34284}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CMUgraphicsLib\auxil.cpp">
@@ -153,6 +156,7 @@
       <Filter>Enemies</Filter>
     </ClCompile>
     <ClCompile Include="FileReading.cpp" />
+    <ClCompile Include="ModeMenu\Menu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CMUgraphicsLib\auxil.h">
@@ -248,5 +252,6 @@
       <Filter>Enemies</Filter>
     </ClInclude>
     <ClInclude Include="FileReading.h" />
+    <ClInclude Include="ModeMenu\Menu.h" />
   </ItemGroup>
 </Project>
