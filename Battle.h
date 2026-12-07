@@ -75,6 +75,14 @@ public:
 	int  CheckGameResult();  // 0 running, 1 WIN, 2 LOSS, 3 DRAWN
 
 
+
+	REGION GetNextRegion(REGION region);
+	bool FindAliveRegion(REGION start,REGION& result);
+	bool AllTowersDestroyed();
+	void TransportEnemies(REGION from,REGION to);
+	void HandleDestroyedTowers();
+
+
 	//void KillRandomEnemies();  // we don't need it anymore in phase 2
 	
 	

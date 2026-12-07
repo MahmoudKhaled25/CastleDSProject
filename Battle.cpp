@@ -10,7 +10,7 @@
 Battle::Battle()
 {
 	srand(1);
-	TotalEnemiesCount =0;
+	TotalEnemiesCount = 0;
 
 	allActiveEnemies[A_REG] = &ActiveEnemies_RegA;
 	allActiveEnemies[B_REG] = &ActiveEnemies_RegB;
@@ -30,7 +30,7 @@ void Battle::AddEnemy(Enemy* Ptr)
 	// It only makes the first free pointer in the array
 	// points to the same enemy pointed to by "Ptr"
 }
-		
+
 
 int Battle::GetTotalEnemiesCount() {
 	return (ActiveEnemies_RegA.GetCount() + ActiveEnemies_RegB.GetCount() + ActiveEnemies_RegC.GetCount() + ActiveEnemies_RegD.GetCount());
@@ -79,25 +79,16 @@ void Battle::MoveArrivedEnemies(int currentTime)
 
 		enemy->SetEnemyState(ACTIVE);
 
-		switch (enemy->GetRegion()) {
-		case A_REG:
-			ActiveEnemies_RegA.Insert(enemy);
-			break;
-		case B_REG:
-			ActiveEnemies_RegB.Insert(enemy);
-			break;
-		case C_REG:
-			ActiveEnemies_RegC.Insert(enemy);
-			break;
-		case D_REG:
-			ActiveEnemies_RegD.Insert(enemy);
-			break;
-		default: break;
-		}
+		// if the tower of its region is destroyed, the enemy goes to the next alive region (clockwise)
+		REGION target;
+		if (FindAliveRegion(enemy->GetRegion(), target))
+			enemy->SetRegion(target);
+
+		allActiveEnemies[enemy->GetRegion()]->Insert(enemy);
 	}
 }
 
-void Battle::UpdateEnemiesForDraw(int index ,Enemy *enemy)
+void Battle::UpdateEnemiesForDraw(int index, Enemy* enemy)
 {
 	if (enemy)
 	{
@@ -169,7 +160,7 @@ void Battle::RunSimulation()
 {
 	Menu menu;
 	string fileName;
-	int mode = menu.Show(fileName); 
+	int mode = menu.Show(fileName);
 
 	if (mode == 1) {    // Silent mode (Youstena will implement it)
 		std::cout << "Silent mode is not implemented yet." << std::endl;
@@ -260,12 +251,18 @@ void Battle::SimulateStep(int currentTime, int& drawCount)
 		}
 	}
 
+	HandleDestroyedTowers();   // move the enemies of destroyed towers to the next region (clockwise)
+
 	drawCount = index;
 }
 
 int Battle::CheckGameResult()
 {
-	return (InactiveEnemies.IsEmpty() && GetTotalEnemiesCount() == 0) ? 1 : 0;
+	if (InactiveEnemies.IsEmpty() && GetTotalEnemiesCount() == 0)
+		return 1;      // win
+	if (AllTowersDestroyed())
+		return 2;      // loss
+	return 0;          // still running
 }
 
 Enemy* Battle::CreateEnemy(const EnemyData& data)
@@ -275,7 +272,7 @@ Enemy* Battle::CreateEnemy(const EnemyData& data)
 	case 1:
 		return new Fighter(data.id, data.region,
 			MaxDistance, data.health, data.power,
-			data.reload, data.arrival,EnemyType::FIGHTER);
+			data.reload, data.arrival, EnemyType::FIGHTER);
 
 	case 2:
 		return new Healer(data.id, data.region,
@@ -350,4 +347,60 @@ void Battle::CalculatePriority(Enemy* enemy)
 }
 
 
+// Tower destruction
 
+REGION Battle::GetNextRegion(REGION region)
+{
+	return (REGION)((region + 1) % NoOfRegions);   // A->B->C->D->A
+}
+
+bool Battle::FindAliveRegion(REGION start, REGION& result)
+{
+	REGION r = start;
+	for (int i = 0; i < NoOfRegions; i++)
+	{
+		if (BCastle.GetTowerHealth(r) > 0)
+		{
+			result = r;
+			return true;
+		}
+		r = GetNextRegion(r);
+	}
+	return false;
+}
+
+bool Battle::AllTowersDestroyed()
+{
+	for (int i = 0; i < NoOfRegions; i++)
+		if (BCastle.GetTowerHealth((REGION)i) > 0)
+			return false;
+	return true;
+}
+
+void Battle::TransportEnemies(REGION from,REGION to)
+{
+	if (from == to)
+		return;
+
+	Enemy* pEnemy = nullptr;
+	while (allActiveEnemies[from]->GetAt(0, pEnemy))
+	{
+		allActiveEnemies[from]->Remove(pEnemy);
+		pEnemy->SetRegion(to);              // distance is unchanged
+		allActiveEnemies[to]->Insert(pEnemy);
+	}
+}
+
+void Battle::HandleDestroyedTowers()
+{
+	for (int i = 0; i < NoOfRegions; i++)
+	{
+		REGION region = (REGION)i;
+		if (BCastle.GetTowerHealth(region) > 0)
+			continue;
+
+		REGION target;
+		if (FindAliveRegion(GetNextRegion(region), target))
+			TransportEnemies(region, target);
+	}
+}
