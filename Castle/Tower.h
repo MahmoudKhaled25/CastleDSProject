@@ -12,7 +12,7 @@ private: //encapsulation
 	double accumulatedIce; // the amount of ice accumulated on the tower
 	int totalShots;
 	int iceShots;
-	
+	double totalDamage;
 
 public:
 
@@ -45,5 +45,7 @@ public:
 	void TakeDamage(double damage);
 	void ApplyFreeze(double iceAmount);
 	void UpdateFreeze();
+
+	double GetTotalDamage() const;
 };
 

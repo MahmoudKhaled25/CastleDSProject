@@ -1,6 +1,7 @@
 #include <conio.h>
 #include <Windows.h>
 #include <cstdlib>
+#include <fstream>
 
 #include "Battle.h"
 
@@ -162,17 +163,16 @@ void Battle::RunSimulation()
 	string fileName;
 	int mode = menu.Show(fileName);
 
-	if (mode == 1) {    // Silent mode (Youstena will implement it)
-		std::cout << "Silent mode is not implemented yet." << std::endl;
-		std::cout << "Press any key to exit..." << std::endl;
-		_getch();
-		return;
-	}
-
-	// Interactive mode
+	if (mode == 1)    
+		RunSilent(fileName);
+	else
+		RunInteractive(fileName);
+}
+	
+void Battle::RunInteractive(const string& fileName)
+{
 	GUI* pGUI = new GUI;
 
-	// Step 1: Load enemies from input file
 	if (!LoadEnemiesFromFile(fileName))
 	{
 		pGUI->PrintMessage("Error loading input file!");
@@ -183,7 +183,6 @@ void Battle::RunSimulation()
 	int currentTime = 0;
 	Point p;
 
-	// Step 2: simulate until the game ends
 	while (CheckGameResult() == 0)
 	{
 		int drawCount = 0;
@@ -196,7 +195,42 @@ void Battle::RunSimulation()
 		currentTime++;
 	}
 
+	// the output file is produced in both modes
+	int result = CheckGameResult();
+	WriteOutputFile(MakeOutputName(fileName), result);
+
+	pGUI->PrintMessage(result == 1 ? "Game is WIN. Click to exit." : "Game is LOSS. Click to exit.");
+	pGUI->GetPointClicked(p);
+
 	delete pGUI;
+}
+
+void Battle::RunSilent(const string& fileName)
+{
+	if (!LoadEnemiesFromFile(fileName))
+	{
+		std::cout << "Error loading input file!" << std::endl;
+		_getch();
+		return;
+	}
+
+	int currentTime = 0;
+	while (CheckGameResult() == 0)
+	{
+		int drawCount = 0;                 // not used in silent mode
+		SimulateStep(currentTime, drawCount);
+		currentTime++;
+	}
+
+	int result = CheckGameResult();
+	string outName = MakeOutputName(fileName);
+	WriteOutputFile(outName, result);
+
+	std::cout << "Simulation finished in " << currentTime << " time steps." << std::endl;
+	std::cout << "Game is " << (result == 1 ? "WIN" : "LOSS") << std::endl;
+	std::cout << "Output file: " << outName << std::endl;
+	std::cout << "Press any key to exit..." << std::endl;
+	_getch();
 }
 
 void Battle::SimulateStep(int currentTime, int& drawCount)
@@ -356,6 +390,9 @@ REGION Battle::GetNextRegion(REGION region)
 
 bool Battle::FindAliveRegion(REGION start, REGION& result)
 {
+	if (AllTowersDestroyed())
+		return false;
+
 	REGION r = start;
 	for (int i = 0; i < NoOfRegions; i++)
 	{
@@ -403,4 +440,100 @@ void Battle::HandleDestroyedTowers()
 		if (FindAliveRegion(GetNextRegion(region), target))
 			TransportEnemies(region, target);
 	}
+}
+
+
+/* output file implementation */
+
+// TestFiles/TestFile3.txt  ->  TestFiles/Output_TestFile3.txt
+string Battle::MakeOutputName(const string& inputPath)
+{
+	int start = 0;
+	for (int i = 0; i < (int)inputPath.size(); i++)
+		if (inputPath[i] == '/' || inputPath[i] == '\\')
+			start = i + 1;
+
+	return inputPath.substr(0, start) + "Output_" + inputPath.substr(start);
+}
+// order by kill time, then first-shot delay as mentioned in the requirements
+static bool KilledBefore(Enemy* a, Enemy* b)
+{
+	if (a->GetKillTime() != b->GetKillTime())
+		return a->GetKillTime() < b->GetKillTime();
+	return a->GetFirstShotDelay() < b->GetFirstShotDelay();
+}
+
+void Battle::WriteOutputFile(const string& path, int result)
+{
+	// take the killed enemies out of the queue to sort them
+	int n = KilledEnemies.GetCount();
+	Enemy** arr = new Enemy * [n > 0 ? n : 1]; // array of pointers 
+	Enemy* e = nullptr;
+	for (int i = 0; i < n; i++)
+	{
+		KilledEnemies.Dequeue(e);
+		arr[i] = e;
+	}
+
+	// insertion sort (no STL)
+	for (int i = 1; i < n; i++)
+	{
+		Enemy* key = arr[i];
+		int j = i - 1;
+		while (j >= 0 && KilledBefore(key, arr[j]))
+		{
+			arr[j + 1] = arr[j];
+			j--;
+		}
+		arr[j + 1] = key;
+	}
+
+	std::ofstream out(path.c_str());
+	if (out) // to check that opening the file he will write in is avalible
+	{
+		out.setf(std::ios::fixed);
+		out.precision(2);  
+
+		double sumFD = 0, sumKD = 0;
+
+		out << "KTS S FD KD LT\n";
+		for (int i = 0; i < n; i++)
+		{
+			double fd = arr[i]->GetFirstShotDelay();
+			double kd = arr[i]->GetKillDelay();
+			sumFD += fd;
+			sumKD += kd;
+			out << arr[i]->GetKillTime() << " " << arr[i]->GetID() << " "
+				<< fd << " " << kd << " " << arr[i]->GetLifetime() << "\n";
+		}
+
+		out << "T1_Total_Damage T2_Total_Damage T3_Total_Damage T4_Total_Damage\n";
+		for (int r = 0; r < NoOfRegions; r++)
+			out << BCastle.GetTower((REGION)r)->GetTotalDamage() << " ";
+		out << "\n\n";
+
+		out << "Game is " << (result == 1 ? "WIN" : "LOSS") << "\n";
+
+		double avgFD = (n > 0) ? sumFD / n : 0;
+		double avgKD = (n > 0) ? sumKD / n : 0;
+
+		if (result == 1)
+		{
+			out << "Total Enemies = " << n << "\n";
+		}
+		else
+		{
+			int alive = InactiveEnemies.GetCount() + GetTotalEnemiesCount();
+			out << "Killed Enemies = " << n << "\n";
+			out << "Alive Enemies = " << alive << "\n";
+		}
+		out << "Average First-Shot Delay = " << avgFD << "\n";
+		out << "Average Kill Delay = " << avgKD << "\n";
+	}
+
+	// give the killed enemies back to the queue (Battle still owns them)
+	// we will delete them with Battle Destructor
+	for (int i = 0; i < n; i++)
+		KilledEnemies.Enqueue(arr[i]);
+	delete[] arr;
 }

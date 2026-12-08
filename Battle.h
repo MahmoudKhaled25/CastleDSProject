@@ -71,30 +71,24 @@ public:
 
 
 
-	void SimulateStep(int currentTime, int& drawCount);
-	int  CheckGameResult();  // 0 running, 1 WIN, 2 LOSS, 3 DRAWN
+	void SimulateStep(int currentTime, int& drawCount);  // separated game logic from drawing
+	int  CheckGameResult();  // 0 running, 1 WIN, 2 LOSS
 
 
 
-	REGION GetNextRegion(REGION region);
+	REGION GetNextRegion(REGION region); // gets the next region if the current tower region is destroyed
 	bool FindAliveRegion(REGION start,REGION& result);
-	bool AllTowersDestroyed();
+	bool AllTowersDestroyed();  // checks if all the towers are destroyed to check the loss condition
 	void TransportEnemies(REGION from,REGION to);
 	void HandleDestroyedTowers();
 
 
-	//void KillRandomEnemies();  // we don't need it anymore in phase 2
-	
-	
+
+	void WriteOutputFile(const string& path, int result);   // result: 1 WIN, 2 LOSS
+	string MakeOutputName(const string& inputPath);
 
 
-
-	/*
-	void PerformEnemyActions();
-	void UpdateTowerFreezing();
-
-	LinkedList<Enemy>* GetEnemiesInRegion(REGION region); // العدد في كل منطقه
-	double GetMaxPowerInRegion(REGION region); // اعلي باور في كل منطقه
-	*/
+	void RunInteractive(const string& fileName);  
+	void RunSilent(const string& fileName);
 };
 
