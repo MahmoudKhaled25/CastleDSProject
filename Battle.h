@@ -83,5 +83,12 @@ public:
 	void HandleDestroyedTowers();
 
 
+
+	void WriteOutputFile(const string& path, int result);   // result: 1 WIN, 2 LOSS
+	string MakeOutputName(const string& inputPath);
+
+
+	void RunInteractive(const string& fileName);  
+	void RunSilent(const string& fileName);
 };
 
