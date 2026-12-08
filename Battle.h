@@ -10,6 +10,7 @@
 #include "DSs\Queue.h"
 #include "FileReading.h"
 #include "GUI\GUI.h"   
+#include "ModeMenu\Menu.h"
 
 // it is the controller of the project
 class Battle
@@ -55,8 +56,6 @@ public:
 	void MoveEnemies(Enemy* enemy);
 	int GetTotalEnemiesCount();
 
-	int ShowModeMenu(); // Menu: returns 0 --> Interactive, 1 --> Silent
-
 	//int* GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount);  // we don't need it anymore in phase 2
 
 
@@ -74,6 +73,14 @@ public:
 
 	void SimulateStep(int currentTime, int& drawCount);
 	int  CheckGameResult();  // 0 running, 1 WIN, 2 LOSS, 3 DRAWN
+
+
+
+	REGION GetNextRegion(REGION region);
+	bool FindAliveRegion(REGION start,REGION& result);
+	bool AllTowersDestroyed();
+	void TransportEnemies(REGION from,REGION to);
+	void HandleDestroyedTowers();
 
 
 	//void KillRandomEnemies();  // we don't need it anymore in phase 2
