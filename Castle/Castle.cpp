@@ -4,6 +4,7 @@
 
 Castle::Castle()
 {
+    
 }
 
 void Castle::SetTowerHealth(REGION TowerRegion, double h)
@@ -84,9 +85,3 @@ Tower* Castle::GetTower(REGION TowerRegion)
     return nullptr;
 }
 
-/*
-double Castle::CalculateTowerPriority(REGION region, const Enemy& enemy, double maxPower) const
-{
-    return Towers[region].CalculatePriority(enemy, maxPower);
-}
-*/

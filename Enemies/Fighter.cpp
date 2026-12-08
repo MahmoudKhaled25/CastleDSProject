@@ -56,7 +56,7 @@ void Fighter::Act(Battle& battle)
     if (damage <= 0)
         return;
 
-    castle->SetTowerHealth(Region, towerHealth - damage);
+    castle->GetTower(Region)->TakeDamage(damage);
 
     StartReload();
 }

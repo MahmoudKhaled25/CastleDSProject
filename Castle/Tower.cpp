@@ -11,6 +11,8 @@ Tower::Tower()
 	isFrozen = false;
 	totalShots = 0;
 	iceShots = 0;
+	totalDamage = 0;
+
 }
 
 
@@ -106,8 +108,11 @@ bool Tower::CanFireIce() const
 
 void Tower::TakeDamage(double damage)
 {
-	if (damage > 0)
-		SetHealth(Health - damage);
+	if (damage <= 0 || IsDestroyed())
+		return;
+
+	totalDamage += (damage > Health) ? Health : damage;   // only what the tower really lost		ex: if the tower's health = 7 and the damage = 8 the 'total damage' the tower took will be only 7
+	SetHealth(Health - damage);
 }
 
 void Tower::ApplyFreeze(double iceAmount)
@@ -147,8 +152,6 @@ double Tower::CalculateEnemyDamage(Enemy*enemy) const
 	double damage = (1.0 / enemy->GetDistance()) * Power * (1.0 / k);
 	return damage;
 }
-
-
 
 Enemy** Tower::Attack(Enemy* targets[], int currentTimeStep)
 {
@@ -196,4 +199,9 @@ Enemy** Tower::Attack(Enemy* targets[], int currentTimeStep)
 		}
 	}
 	return killed;
+}
+
+double Tower::GetTotalDamage() const
+{
+	return totalDamage;
 }

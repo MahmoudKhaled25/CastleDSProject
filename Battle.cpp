@@ -356,6 +356,9 @@ REGION Battle::GetNextRegion(REGION region)
 
 bool Battle::FindAliveRegion(REGION start, REGION& result)
 {
+	if (AllTowersDestroyed())
+		return false;
+
 	REGION r = start;
 	for (int i = 0; i < NoOfRegions; i++)
 	{
