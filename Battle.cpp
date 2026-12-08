@@ -537,3 +537,26 @@ void Battle::WriteOutputFile(const string& path, int result)
 		KilledEnemies.Enqueue(arr[i]);
 	delete[] arr;
 }
+
+Battle::~Battle()
+{
+	Enemy* e = nullptr;
+
+	// 1) enemies that never arrived
+	while (InactiveEnemies.Dequeue(e))
+		delete e;
+
+	// 2) killed enemies
+	while (KilledEnemies.Dequeue(e))
+		delete e;
+
+	// 3) enemies still alive in the 4 regions
+	for (int r = 0; r < NoOfRegions; r++)
+	{
+		while (allActiveEnemies[r]->GetAt(0, e))
+		{
+			allActiveEnemies[r]->RemoveAt(0);
+			delete e;
+		}
+	}
+}

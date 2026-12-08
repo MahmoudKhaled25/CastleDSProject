@@ -49,6 +49,7 @@ public:
 	Enemy *enemiesShouldKill[NoOfRegions][mostEnemiesCanAttack];
 		
 	Battle();
+	~Battle();
 	void PrintStatus(GUI* pGUI, int currentTime);
 	void AddEnemy(Enemy* Ptr);
 	Castle * GetCastle();
@@ -90,5 +91,7 @@ public:
 
 	void RunInteractive(const string& fileName);  
 	void RunSilent(const string& fileName);
+
+	
 };
 
