@@ -8,7 +8,9 @@
 const color FIGHTER_CLR = DARKBLUE;
 const color FREEZER_CLR = CYAN;
 const color HEALER_CLR = ORANGERED;
-
+const color STEALTH_CLR = DARKVIOLET;
+const color STEALTH_HIDDEN_CLR = LIGHTGREY;
+const color WIZARD_CLR = MAROON;
 
 // Enemy is the base class of each type of enemy
 // Enemy should be an abstract class in next phases
@@ -24,7 +26,9 @@ enum EnemyState {
 enum EnemyType {
 	FIGHTER,
 	FREEZER,
-	HEALER
+	HEALER,
+	STEALTH,
+	WIZARD
 };
 class Battle;
 
@@ -121,6 +125,7 @@ public:
 	void DecrementDist();
 	virtual void Move() = 0;	//All enemies can move
 	virtual void Act(Battle& battle) = 0;
+	virtual bool IsHidden() const { return false; }   // only Stealth overrides it
 
 	void TakeDamage(double damage); // يستقبل الضرر
 	void ApplyHealing(double amount); // يستقبل العلاج

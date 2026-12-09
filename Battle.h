@@ -5,6 +5,8 @@
 #include "Enemies\freezer.h"
 #include "Enemies\healer.h"
 #include "Castle\Castle.h"
+#include "Enemies\Stealth.h"
+#include "Enemies\Wizard.h"
 
 #include "DSs\LinkedList.h"
 #include "DSs\Queue.h"
@@ -60,7 +62,6 @@ public:
 	void MoveEnemies(Enemy* enemy);
 	int GetTotalEnemiesCount();
 
-	//int* GetRandomIDs(LinkedList<Enemy>* list, int& selectedCount);  // we don't need it anymore in phase 2
 
 
 	Enemy* CreateEnemy(const EnemyData& data);			// to create a specific enemy due to its type chosen in the file

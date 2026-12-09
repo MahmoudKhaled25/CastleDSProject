@@ -13,6 +13,16 @@
 #define mostEnemiesCanAttack MaxEnemyCount
 #define TowerAccumulatedIceThreshold 50
 
+
+// bonus enemy types
+#define StealthHiddenPeriod    3      // steps hidden (must be >= 1)
+#define StealthVisiblePeriod   2      // steps visible (must be >= 1)
+
+#define WizardPotionCooldown   3      // steps between two potions
+#define WizardEffectDuration   3      // steps each potion lasts
+#define WizardWeaknessRatio    0.3    // tower power reduced by 30%
+#define WizardPoisonRatio      0.5    // each poison tick = half a Fighter hit
+
 //The four regions: A, B, C , and D
 enum REGION {	
 	A_REG,
