@@ -38,7 +38,7 @@ int Battle::GetTotalEnemiesCount() {
 }
 bool Battle::LoadEnemiesFromFile(const std::string& fileName)
 {
-	TowerData tower;
+	TowerData tower[NoOfRegions];
 	EnemyData enemies[MaxEnemyCount];
 	int count = 0;
 
@@ -47,10 +47,12 @@ bool Battle::LoadEnemiesFromFile(const std::string& fileName)
 		return false;
 
 	// Step 2: Initialize Castle
-	BCastle.SetAllTowersData(
-		tower.health,
-		tower.maxAttack,
-		tower.power
+	for(int i=0; i<NoOfRegions; i++)
+	BCastle.SetTowersData(
+		tower[i].region,
+		tower[i].health,
+		tower[i].maxAttack,
+		tower[i].power
 	);
 
 	// Step 3: Create Enemy objects and enqueue them
@@ -81,9 +83,11 @@ void Battle::MoveArrivedEnemies(int currentTime)
 		enemy->SetEnemyState(ACTIVE);
 
 		// if the tower of its region is destroyed, the enemy goes to the next alive region (clockwise)
+#if !ENABLE_reconstructionTowers
 		REGION target;
 		if (FindAliveRegion(enemy->GetRegion(), target))
 			enemy->SetRegion(target);
+#endif
 
 		allActiveEnemies[enemy->GetRegion()]->Insert(enemy);
 	}
@@ -289,10 +293,14 @@ void Battle::SimulateStep(int currentTime, int& drawCount)
 			}
 			delete[] killedList;
 		}
-		BCastle.GetTower((REGION)i)->UpdateEffects(); 
+		BCastle.GetTower((REGION)i)->UpdateEffects();
+#if ENABLE_reconstructionTowers
+		BCastle.CheckAndReconstructTower(REGION(i));
+#endif
 	}
-
+#if !ENABLE_reconstructionTowers
 	HandleDestroyedTowers();   // move the enemies of destroyed towers to the next region (clockwise)
+#endif
 
 	drawCount = index;
 }
@@ -408,6 +416,7 @@ void Battle::CalculatePriority(Enemy* enemy)
 
 // Tower destruction
 
+
 REGION Battle::GetNextRegion(REGION region)
 {
 	return (REGION)((region + 1) % NoOfRegions);   // A->B->C->D->A
@@ -466,6 +475,7 @@ void Battle::HandleDestroyedTowers()
 			TransportEnemies(region, target);
 	}
 }
+
 
 
 /* output file implementation */
@@ -562,6 +572,7 @@ void Battle::WriteOutputFile(const string& path, int result)
 		KilledEnemies.Enqueue(arr[i]);
 	delete[] arr;
 }
+
 
 Battle::~Battle()
 {
