@@ -6,7 +6,7 @@
 struct EnemyData
 {
 	int id;
-	int type;        // 1 = Fighter, 2 = Healer, 3 = Freezer
+	int type;         // 1 = Fighter, 2 = Healer, 3 = Freezer, 4 = Stealth, 5 = Wizard
 	int arrival;
 	double health;
 	int power;

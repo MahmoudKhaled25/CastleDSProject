@@ -157,6 +157,8 @@
     </ClCompile>
     <ClCompile Include="FileReading.cpp" />
     <ClCompile Include="ModeMenu\Menu.cpp" />
+    <ClCompile Include="Enemies\Stealth.cpp" />
+    <ClCompile Include="Enemies\Wizard.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CMUgraphicsLib\auxil.h">
@@ -253,5 +255,7 @@
     </ClInclude>
     <ClInclude Include="FileReading.h" />
     <ClInclude Include="ModeMenu\Menu.h" />
+    <ClInclude Include="Enemies\Stealth.h" />
+    <ClInclude Include="Enemies\Wizard.h" />
   </ItemGroup>
 </Project>
