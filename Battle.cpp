@@ -289,6 +289,7 @@ void Battle::SimulateStep(int currentTime, int& drawCount)
 			}
 			delete[] killedList;
 		}
+		BCastle.GetTower((REGION)i)->UpdateEffects(); 
 	}
 
 	HandleDestroyedTowers();   // move the enemies of destroyed towers to the next region (clockwise)

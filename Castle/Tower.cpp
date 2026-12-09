@@ -12,6 +12,8 @@ Tower::Tower()
 	totalShots = 0;
 	iceShots = 0;
 	totalDamage = 0;
+	weaknessRemaining = poisonRemaining = 0;
+	poisonDamage = 0;
 
 }
 
@@ -149,7 +151,7 @@ double Tower::CalculateEnemyDamage(Enemy*enemy) const
 		return 0;
 
 	double k = (enemy->GetType() == HEALER) ? 2.0 : 1.0;
-	double damage = (1.0 / enemy->GetDistance()) * Power * (1.0 / k);
+	double damage = (1.0 / enemy->GetDistance()) * GetEffectivePower() * (1.0 / k);
 	return damage;
 }
 
@@ -204,4 +206,53 @@ Enemy** Tower::Attack(Enemy* targets[], int currentTimeStep)
 double Tower::GetTotalDamage() const
 {
 	return totalDamage;
+}
+
+void Tower::ApplyWeakness(int duration)
+{
+	if (duration > weaknessRemaining)
+		weaknessRemaining = duration;
+}
+
+void Tower::ApplyPoison(double damagePerStep, int duration)
+{
+	if (damagePerStep > poisonDamage)
+		poisonDamage = damagePerStep;
+	if (duration > poisonRemaining)
+		poisonRemaining = duration;
+}
+
+double Tower::GetEffectivePower() const
+{
+	if (weaknessRemaining > 0)
+	{
+		return Power * (1.0 - WizardWeaknessRatio);
+	}
+	else
+	{
+		return Power;
+	}
+}
+
+// Updates the tower's effects clears them if destroyed
+// applies poison damage and decreases effect durations
+void Tower::UpdateEffects()
+{
+	if (IsDestroyed())
+	{
+		weaknessRemaining = poisonRemaining = 0;
+		poisonDamage = 0;
+		return;
+	}
+
+	if (poisonRemaining > 0)
+	{
+		TakeDamage(poisonDamage);
+		poisonRemaining--;
+		if (poisonRemaining == 0)
+			poisonDamage = 0;
+	}
+
+	if (weaknessRemaining > 0)
+		weaknessRemaining--;
 }
