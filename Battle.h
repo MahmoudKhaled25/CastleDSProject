@@ -12,6 +12,9 @@
 #include "GUI\GUI.h"   
 #include "ModeMenu\Menu.h"
 
+#define ENABLE_reconstructionTowers 1
+
+
 // it is the controller of the project
 class Battle
 {
@@ -91,6 +94,8 @@ public:
 
 	void RunInteractive(const string& fileName);  
 	void RunSilent(const string& fileName);
+
+	
 
 	
 };

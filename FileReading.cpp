@@ -26,17 +26,24 @@ bool CharToRegion(char c, REGION& region)
 	}
 }
 
-bool ReadInputFile(const std::string& fileName, TowerData& tower,
+bool ReadInputFile(const std::string& fileName, TowerData *tower,
 	EnemyData enemies[], int& count)
 {
 	count = 0;
+	char regChar;
+	bool isSetBefore[NoOfRegions] = { false };
 	std::ifstream in(fileName);
 	if (!in.is_open())
 		return false;
 
 	// First line: TH N TP
-	if (!(in >> tower.health >> tower.maxAttack >> tower.power))
-		return false;
+	for (int i = 0; i < NoOfRegions; i++) {
+		if (!(in >> tower[i].health >> tower[i].maxAttack >> tower[i].power >> regChar)) return false;
+		if (!CharToRegion(regChar, tower[i].region)) return false;
+		if (isSetBefore[tower[i].region])
+			return false;
+		isSetBefore[tower[i].region] = true;
+	}
 
 	// Then one line per enemy, until -1
 	int id;
@@ -46,7 +53,6 @@ bool ReadInputFile(const std::string& fileName, TowerData& tower,
 			return false;
 
 		EnemyData e;
-		char regChar;
 		e.id = id;
 		if (!(in >> e.type >> e.arrival >> e.health >> e.power >> e.reload >> regChar))
 			return false;

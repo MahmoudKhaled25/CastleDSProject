@@ -6,6 +6,11 @@
 #include "../Enemies/Enemy.h"
 #include "Tower.h"
 
+const double criticalThreshold = 10.0;
+const double targetHealth = 50.0;
+const double minHealth = 15.0;
+
+
 class Castle
 {
 private:
@@ -34,8 +39,10 @@ public:
     bool GetTowerIsFrozen(REGION TowerRegion) const;
 
     // Initialize all towers  TH , N , TP
-    void SetAllTowersData(double health, int n, double power);
+    void SetTowersData(REGION reg, double health, int n, double power);
    
 
     Tower* GetTower(REGION TowerRegion);
+
+    void CheckAndReconstructTower(REGION TowerRegion);
 };

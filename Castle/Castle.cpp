@@ -68,14 +68,14 @@ bool Castle::GetTowerIsFrozen(REGION TowerRegion) const
 
 // Initialize all towers
 
-void Castle::SetAllTowersData(double health, int n, double power)
+void Castle::SetTowersData(REGION reg, double health, int n, double power)
 {
-    for (int i = 0; i < NoOfRegions; i++)
-    {
-        Towers[i].SetHealth(health);
-        Towers[i].SetMaxEnemies(n);
-        Towers[i].SetPower(power);
+    if (reg >= 0 && reg < NoOfRegions) {
+        Towers[reg].SetHealth(health);
+        Towers[reg].SetMaxEnemies(n);
+        Towers[reg].SetPower(power);
     }
+    else return;
 }
 
 Tower* Castle::GetTower(REGION TowerRegion)
@@ -84,4 +84,49 @@ Tower* Castle::GetTower(REGION TowerRegion)
         return &Towers[TowerRegion];
     return nullptr;
 }
+
+void Castle::CheckAndReconstructTower(REGION TowerRegion)
+{
+	if (Towers[TowerRegion].GetHealth() <= criticalThreshold)
+	{
+		double needed = targetHealth - Towers[TowerRegion].GetHealth();
+		double totalSurplus = 0.0;
+		double surplus[NoOfRegions] = {0};
+
+		for (int i = 0; i < NoOfRegions; i++)
+		{
+			if (i != TowerRegion && Towers[i].GetHealth() > minHealth)
+			{
+				surplus[i] = Towers[i].GetHealth() - minHealth;
+				totalSurplus += surplus[i];
+			}
+		}
+
+		if (totalSurplus <= 0)
+			return;
+
+		if (Towers[TowerRegion].IsDestroyed())
+		{
+			Towers[TowerRegion].SetFrozen(false);
+			Towers[TowerRegion].SetAccumulatedIce(0);
+			Towers[TowerRegion].SetFreezeTime(0);
+		}
+
+		double totalGained = 0.0;
+		for (int i = 0; i < NoOfRegions; i++)
+		{
+			if (surplus[i] > 0)
+			{
+				double ratio = surplus[i] / totalSurplus;
+				double donation = (totalSurplus < needed) ? surplus[i] : (needed * ratio);
+
+				Towers[i].SetHealth(Towers[i].GetHealth() - donation);
+				totalGained += donation;
+			}
+		}
+
+		Towers[TowerRegion].SetHealth(Towers[TowerRegion].GetHealth() + totalGained);
+	}
+}
+
 
