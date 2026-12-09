@@ -1,0 +1,9 @@
+KTS S FD KD LT
+75 1 3.00 71.00 74.00
+T1_Total_Damage T2_Total_Damage T3_Total_Damage T4_Total_Damage
+12.76 0.00 0.00 0.00 
+
+Game is WIN
+Total Enemies = 1
+Average First-Shot Delay = 3.00
+Average Kill Delay = 71.00

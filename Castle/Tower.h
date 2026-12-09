@@ -13,6 +13,9 @@ private: //encapsulation
 	int totalShots;
 	int iceShots;
 	double totalDamage;
+	int weaknessRemaining;   // remaning time for weakness
+	int poisonRemaining;     // remaning time for poison
+	double poisonDamage;        // damage from poison
 
 public:
 
@@ -47,5 +50,10 @@ public:
 	void UpdateFreeze();
 
 	double GetTotalDamage() const;
+
+	void   ApplyWeakness(int duration);
+	void   ApplyPoison(double damagePerStep, int duration);
+	double GetEffectivePower() const;
+	void   UpdateEffects();
 };
 
