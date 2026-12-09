@@ -124,7 +124,7 @@ void Battle::PrintStatus(GUI* pGUI, int currentTime)
 		REGION reg = (REGION)r;
 
 		// count active enemies of each type in this region
-		int fighters = 0, healers = 0, freezers = 0;
+		int fighters = 0, healers = 0, freezers = 0, stealths = 0, wizards = 0;
 		Enemy* pEnemy = nullptr;
 		for (int j = 0; j < allActiveEnemies[r]->GetCount(); j++)
 		{
@@ -141,6 +141,12 @@ void Battle::PrintStatus(GUI* pGUI, int currentTime)
 				case FREEZER:
 					freezers++;
 					break;
+				case STEALTH:
+					stealths++;
+					break;
+				case WIZARD:
+					wizards++;
+					break;
 				}
 			}
 		}
@@ -150,7 +156,7 @@ void Battle::PrintStatus(GUI* pGUI, int currentTime)
 			+ " | Power: " + to_string((int)BCastle.GetTowerPower(reg))
 			+ " | N: " + to_string(BCastle.GetTowerMaxEnemies(reg))
 			+ " | Active: " + to_string(activeCount[r])
-			+ " (F:" + to_string(fighters) + " H:" + to_string(healers) + " Z:" + to_string(freezers) + ")"
+			+ " (F:" + to_string(fighters) + " H:" + to_string(healers) + " Z:" + to_string(freezers) + ")" + " S:" + to_string(stealths) + " W:" + to_string(wizards) + ")"
 			+ " | Killed: " + to_string(KilledCount[r]);
 	}
 
@@ -317,6 +323,15 @@ Enemy* Battle::CreateEnemy(const EnemyData& data)
 		return new Freezer(data.id, data.region,
 			MaxDistance, data.health, data.power,
 			data.reload, data.arrival, EnemyType::FREEZER);
+	case 4:
+		return new Stealth(data.id, data.region,
+			MaxDistance, data.health, data.power,
+			data.reload, data.arrival, EnemyType::STEALTH);
+
+	case 5:
+		return new Wizard(data.id, data.region,
+			MaxDistance, data.health, data.power,
+			data.reload, data.arrival, EnemyType::WIZARD);
 
 	default:
 		return nullptr;
@@ -326,6 +341,9 @@ Enemy* Battle::CreateEnemy(const EnemyData& data)
 void Battle::CalculatePriority(Enemy* enemy)
 {
 	if (enemy->GetEnemyState() != ACTIVE && enemy->GetEnemyState() != FROZEN)
+		return;
+
+	if (enemy->IsHidden())      // the tower cannot target a hidden enemy
 		return;
 
 	double typeScore = 0.0;
@@ -344,6 +362,12 @@ void Battle::CalculatePriority(Enemy* enemy)
 		break;
 	case FIGHTER:
 		typeScore = 0.4;
+		break;
+	case STEALTH:
+		typeScore = 0.5;
+		break;
+	case WIZARD:
+		typeScore = 0.9;
 		break;
 	}
 	//distance
