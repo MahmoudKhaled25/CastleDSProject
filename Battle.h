@@ -14,7 +14,7 @@
 #include "GUI\GUI.h"   
 #include "ModeMenu\Menu.h"
 
-#define ENABLE_reconstructionTowers 1
+#define ENABLE_reconstructionTowers 0
 
 
 // it is the controller of the project
